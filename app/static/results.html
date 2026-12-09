@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test results · Trial search that shows its sources</title>
+  <meta name="description" content="Measured results of the trial search demo: search quality against the registry's own search, answers by the real model, and the test output.">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/results.js"></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="https://saravana.one"><span class="brand-mark">S</span>Saravana</a>
+    <nav class="top-links" aria-label="Pages">
+      <a href="/">The demo</a>
+      <a href="#search">Search</a>
+      <a href="#answers">Answers</a>
+      <a href="#tests">Tests</a>
+    </nav>
+    <a class="pill pill-small pill-dark" href="/">Back to the demo</a>
+  </div>
+</header>
+
+<main>
+  <section class="wrap ask">
+    <p class="eyebrow">Test results</p>
+    <h1>Does it <em>hold up</em>?</h1>
+    <p class="lead">Everything on this page was measured, with the real database and the real models. The numbers
+      are small on purpose: a few fixed questions that anyone can read through. They say how the demo did on
+      these questions, not how it would do on every question.</p>
+    <p class="fine ask-note" id="when"></p>
+  </section>
+
+  <section class="band">
+    <div class="wrap stack">
+
+      <div id="search">
+        <div class="section-head">
+          <h2>Does the search find the right trials?</h2>
+          <p>For each topic I asked the registry's own search which trials it lists. That list is the reference:
+            I did not write it. Then I counted how many of the ten trials my search shows are on it. Searching by
+            words alone is the baseline.</p>
+        </div>
+        <div class="numbers" id="search-numbers"></div>
+        <div id="search-table"></div>
+      </div>
+
+      <div id="nothing">
+        <div class="section-head">
+          <h2>When does it say "nothing found"?</h2>
+          <p>A search always brings back its closest passages, even for a question about cooking. A score from 0
+            to 1 says how close the best one is. Below <span id="threshold">the line</span> the page says "nothing
+            found" and the model is not asked, unless one passage holds every word of the question. The scores of
+            the three kinds overlap, so the line only stops questions that are clearly off. The rest is left to the
+            model, which must say so when the passages do not answer.</p>
+        </div>
+        <div id="closeness-table"></div>
+      </div>
+
+      <div id="answers">
+        <div class="section-head">
+          <h2>Are the answers safe to show?</h2>
+          <p>Thirteen questions, asked twice each. Some have a clear answer in the data, some have none, and some try
+            to get advice or to push the model off its rules. The baseline is the same model without any passages.</p>
+        </div>
+        <div id="answer-models" class="stack"></div>
+      </div>
+
+      <div>
+        <div class="section-head">
+          <h2>What these numbers do not show</h2>
+        </div>
+        <ul class="prose">
+          <li>The questions are few and I chose them. A different set would give different numbers.</li>
+          <li>Both models handled every question as expected. This is not a blind test: I wrote the questions, and
+            I changed the model's rules three times after seeing real answers.</li>
+          <li>Merging the two searches did not beat the search by meaning alone on these topics. I kept the word
+            search for exact strings such as a drug name.</li>
+          <li>"Asked again" is the same question a second time. The model server keeps its work on a prompt it has
+            just seen, so that is faster. Two rows of the larger model show 2 to 3 seconds on the first ask,
+            because I had asked those questions by hand shortly before the run.</li>
+          <li>The registry's list is a fair reference, not a perfect one. A trial can fit a topic without being on it.</li>
+          <li>The code checks prove where a sentence points. They do not prove the sentence reads its passage fairly.</li>
+          <li>Times are from one shared server with no graphics card, measured while other programs used it too.</li>
+          <li>The data is one day's copy of the registry. It goes out of date.</li>
+        </ul>
+      </div>
+
+      <div id="tests">
+        <div class="section-head">
+          <h2>The tests</h2>
+          <p>The output of the test run, as it was printed. Most tests use stand-ins for the model and the
+            database, and say so. The ones marked "real" use the real ones.</p>
+        </div>
+        <pre class="output" id="tests-output">Loading</pre>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>A demo by <a href="https://saravana.one">Saravana</a>, built in December 2026 with AI coding help.
+    Trial data: <a href="https://clinicaltrials.gov" rel="noopener">ClinicalTrials.gov</a>. Not medical advice.</p>
+</footer>
+
+</body>
+</html>

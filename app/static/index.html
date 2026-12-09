@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trial search that shows its sources · a demo by Saravana</title>
+  <meta name="description" content="Ask about clinical trials recruiting in India. The answer comes only from public registry records, and every sentence points to the passage it came from.">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="https://saravana.one"><span class="brand-mark">S</span>Saravana</a>
+    <nav class="top-links" aria-label="On this page">
+      <a href="#ask">Search</a>
+      <a href="#how">How it works</a>
+      <a href="#data">The data</a>
+      <a href="/results">Test results</a>
+    </nav>
+    <a class="pill pill-small pill-dark" href="https://saravana.one">saravana.one</a>
+  </div>
+</header>
+
+<main>
+
+  <section class="wrap ask" id="ask">
+    <p class="eyebrow">Clinical trial search · a demo</p>
+    <h1>Ask about clinical trials in India. <em>Check every sentence.</em></h1>
+    <p class="lead">This searches <span data-fact="studies">764</span> real trial records from a public registry.
+      It answers only from what it finds, and puts a source number behind every sentence, so you can read the
+      original text yourself.</p>
+
+    <form class="ask-box" id="ask-form">
+      <label class="sr-only" for="question">Your question</label>
+      <input id="question" name="question" type="search" autocomplete="off" required minlength="3" maxlength="300"
+             placeholder="Ask in plain words, for example: trials for knee pain in Pune">
+      <button class="pill pill-red" type="submit">Search</button>
+    </form>
+
+    <div class="examples">
+      <span class="fine">Try one:</span>
+      <div id="examples" class="example-list"></div>
+    </div>
+
+    <p class="fine ask-note">I built this on my own in December 2026, with AI coding help. It is a demo, not
+      medical advice. The records are a copy of ClinicalTrials.gov from <span data-fact="registry_date">8 December
+      2026</span>. The model runs on a shared CPU with no graphics card, so a written answer takes
+      <span data-fact="answer_time">10 to 30 seconds</span>, and longer when the model has to be loaded first. The
+      sources show up first.</p>
+  </section>
+
+  <section class="band" id="result" hidden>
+    <div class="wrap">
+      <form class="read" id="read" aria-label="Filters">
+        <p class="read-title">How your question was read</p>
+        <label class="pick"><span>Status</span><select name="status"><option value="">Any</option></select></label>
+        <label class="pick"><span>Phase</span><select name="phase"><option value="">Any</option></select></label>
+        <label class="pick"><span>State</span><select name="state"><option value="">Any</option></select></label>
+        <label class="pick"><span>City</span><select name="city"><option value="">Any</option></select></label>
+        <p class="read-count" id="read-count"></p>
+      </form>
+
+      <div class="desk">
+        <article class="card answer" id="answer"></article>
+        <div class="sources">
+          <h2 class="small-head">The sources <span class="fine" id="sources-note"></span></h2>
+          <ol id="sources" class="source-list"></ol>
+          <div id="more" class="more"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block" id="how">
+    <div class="section-head">
+      <h2>How it works</h2>
+      <p>Four steps. The model does one of them. Everything that can be exact is done by code and the database.</p>
+    </div>
+    <ol class="steps">
+      <li>
+        <i data-by="code">code</i>
+        <h3>Read the filters</h3>
+        <p>Phase, status and place are exact things. Rules pull them out of your question, and you can change them.</p>
+      </li>
+      <li>
+        <i data-by="database">database</i>
+        <h3>Find the passages</h3>
+        <p>Postgres searches twice inside the filters: by meaning (pgvector) and by shared words. The two lists are merged.</p>
+      </li>
+      <li>
+        <i data-by="model">model</i>
+        <h3>Write the answer</h3>
+        <p>The model gets the six best passages and nothing else. It must put a source number behind every sentence, or say it found nothing.</p>
+      </li>
+      <li>
+        <i data-by="code">code</i>
+        <h3>Check the answer</h3>
+        <p>Rules go through what the model wrote: does every sentence have a source, does the source exist, is every number in it.</p>
+      </li>
+    </ol>
+
+    <div class="how">
+      <div>
+        <h3>What the checks can and cannot tell you</h3>
+        <ul class="points">
+          <li>They can tell that a sentence points to a real passage that was found for your question.</li>
+          <li>They can catch a made-up source, a trial that was never found, and a number that is not in the text.</li>
+          <li>They cannot tell that a sentence is a fair reading of its passage. That is why the passage sits next to the answer.</li>
+          <li>The answer comes from the six closest passages, not from all records. It is a starting point, not a full list.</li>
+        </ul>
+      </div>
+      <aside class="card facts">
+        <h3>What is in it</h3>
+        <dl>
+          <dt>Records</dt><dd><span data-fact="studies">764</span> trials, cut into <span data-fact="passages">3,972</span> passages</dd>
+          <dt>Search</dt><dd>Postgres with pgvector and full-text search</dd>
+          <dt>Search model</dt><dd class="mono" data-fact="search_model">bge-m3</dd>
+          <dt>Answer model</dt><dd class="mono" data-fact="model">gemma4:26b-a4b</dd>
+          <dt>Where it runs</dt><dd>One server, CPU only, no paid API</dd>
+          <dt>Code</dt><dd>Python and FastAPI, plain HTML, CSS and JavaScript</dd>
+        </dl>
+        <a class="text-link" href="/results">See the tests and the measured results</a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="band" id="data">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>The data</h2>
+        <p>Real, public and small on purpose.</p>
+      </div>
+      <div class="data-grid">
+        <div class="card">
+          <h3>Where it comes from</h3>
+          <p>ClinicalTrials.gov is a public registry run by the U.S. National Library of Medicine. I downloaded
+            every study that has a site in India and is recruiting or about to: <span data-fact="studies">764</span>
+            records, as the registry had them on <span data-fact="registry_date">8 December 2026</span>.</p>
+        </div>
+        <div class="card">
+          <h3>What I left out</h3>
+          <p>The registry also lists names, phone numbers and emails of study contacts. I did not download them.
+            The demo stores titles, conditions, treatments, summaries, eligibility criteria, phase, status and cities.</p>
+        </div>
+        <div class="card">
+          <h3>What I cleaned</h3>
+          <p>Place names are typed by hand in the registry. Maharashtra alone is spelled nine ways, and many sites
+            give a city but no state. Rules map them to the official state names. The text of each record is kept as it is.</p>
+        </div>
+        <div class="card">
+          <h3>What it is not</h3>
+          <p>It is not medical advice and not a way to find a trial for a person. The copy goes out of date, and
+            a listed study is not a recommendation. For a real decision, read the record on the registry and talk to a doctor.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p>A demo by <a href="https://saravana.one">Saravana</a>, built in December 2026 with AI coding help.
+    Trial data: <a href="https://clinicaltrials.gov" rel="noopener">ClinicalTrials.gov</a>. Not medical advice.</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,12 @@
+.git
+.venv
+.env
+.cache
+tests
+evals
+deploy
+pipeline
+snapshot
+__pycache__
+.pytest_cache
+*.md

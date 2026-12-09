@@ -1,0 +1,3 @@
+# Keep line endings as LF everywhere, so files copied to the Linux server are the same as here.
+* text=auto eol=lf
+*.woff2 binary

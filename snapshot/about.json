@@ -1,0 +1,36 @@
+{
+  "source": "ClinicalTrials.gov, public API v2",
+  "which": {
+    "query.locn": "AREA[LocationCountry]India",
+    "filter.overallStatus": "RECRUITING|NOT_YET_RECRUITING"
+  },
+  "fields": [
+    "NCTId",
+    "BriefTitle",
+    "OfficialTitle",
+    "OverallStatus",
+    "StudyType",
+    "Phase",
+    "Condition",
+    "Keyword",
+    "InterventionType",
+    "InterventionName",
+    "BriefSummary",
+    "EligibilityCriteria",
+    "Sex",
+    "MinimumAge",
+    "MaximumAge",
+    "PrimaryOutcomeMeasure",
+    "EnrollmentCount",
+    "StartDate",
+    "LastUpdatePostDate",
+    "LeadSponsorName",
+    "LocationCity",
+    "LocationState",
+    "LocationCountry"
+  ],
+  "studies": 764,
+  "registry_data_timestamp": "2026-12-08T10:00:05",
+  "registry_api_version": "2.0.5",
+  "downloaded_at": "2026-12-09T04:50:32+00:00"
+}
