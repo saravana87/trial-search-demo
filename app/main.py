@@ -119,6 +119,23 @@ class Ask(BaseModel):
     filters: Chosen | None = None
 
 
+class ClosingStream(StreamingResponse):
+    """A stream that closes its generator when it ends, also when the visitor left in the middle.
+
+    Without this, a generator that was stopped halfway stays paused until Python cleans it up, and on a
+    quiet server that can take very long. It would keep the one place in line, and the next visitor waits.
+    """
+    def __init__(self, events, **options):
+        super().__init__(events, **options)
+        self.events = events
+
+    async def __call__(self, scope, receive, send):
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            self.events.close()
+
+
 @app.post("/api/ask")
 def ask(body: Ask, request: Request):
     """Search, then let the model write. The answer is a stream of JSON lines:
@@ -142,8 +159,8 @@ def ask(body: Ask, request: Request):
         log.exception("search failed")
         raise HTTPException(503, "The database is not reachable right now. Try again in a minute.")
     found["seconds"] = round(time.monotonic() - started, 2)
-    return StreamingResponse(_events(found), media_type="application/x-ndjson",
-                             headers={"X-Accel-Buffering": "no"})      # tells nginx to pass each line on at once
+    return ClosingStream(_events(found), media_type="application/x-ndjson",
+                         headers={"X-Accel-Buffering": "no"})      # tells nginx to pass each line on at once
 
 
 def _events(found):
@@ -161,7 +178,8 @@ def _events(found):
     try:
         if not _one_at_a_time.acquire(blocking=False):
             yield _line({"type": "waiting"})
-            _one_at_a_time.acquire()
+            while not _one_at_a_time.acquire(timeout=0.2):
+                yield ""                    # sends nothing, but a visitor who has left is noticed here
         try:
             if MODEL.loaded() is False:
                 yield _line({"type": "loading"})

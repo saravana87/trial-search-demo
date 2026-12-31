@@ -1,9 +1,13 @@
 """The web API. The model and the database are test doubles here (tests/doubles.py); the rules are real."""
+import gc
 import json
+import threading
 import time
 from contextlib import contextmanager
 
+import httpx
 import pytest
+import uvicorn
 from fastapi.testclient import TestClient
 
 from app import config, main
@@ -46,6 +50,7 @@ def site(monkeypatch):
     monkeypatch.setattr(main.search, "search", canned_search)
     monkeypatch.setattr(main, "_about", lambda: ABOUT)
     monkeypatch.setattr(config, "MODEL_ENABLED", True)
+    monkeypatch.setattr(main, "_one_at_a_time", threading.Semaphore(1))
     main._asks.clear()
     main._places.update(day="", answers_today=0, waiting=0)
     main._woken.update(at=None)
@@ -161,8 +166,8 @@ def test_the_pages_answer_head_requests_too(site):
 # ---- A model that was taken out of memory ----
 
 def wait_for(condition):
-    """The wake call does its work in the background. Give it a moment."""
-    deadline = time.monotonic() + 2
+    """Some work is done in the background. Give it a moment."""
+    deadline = time.monotonic() + 5
     while not condition() and time.monotonic() < deadline:
         time.sleep(0.01)
     return condition()
@@ -204,3 +209,50 @@ def test_no_loading_line_when_the_model_server_does_not_say(site):
     model.in_memory = None
     events = lines(client.post("/api/ask", json={"question": "Who can join the yoga trial?"}))
     assert [event["type"] for event in events] == ["search", "text", "done"]
+
+
+# ---- Waiting in line, and leaving ----
+
+@pytest.fixture
+def address(site):
+    """The same app behind a real web server, because only a real connection can be closed halfway.
+    Python's own clean-up is off meanwhile. It would free a forgotten place by luck and hide the problem."""
+    server = uvicorn.Server(uvicorn.Config(main.app, port=0, log_level="error"))
+    threading.Thread(target=server.run, daemon=True).start()
+    assert wait_for(lambda: server.started)
+    gc.disable()
+    yield f"http://127.0.0.1:{server.servers[0].sockets[0].getsockname()[1]}"
+    gc.enable()
+    server.should_exit = True
+
+
+def ask_and_leave(address, kind):
+    """A visitor who closes the page when the first line of this kind has come."""
+    with httpx.stream("POST", f"{address}/api/ask", json={"question": "Who can join the yoga trial?"}) as response:
+        next(line for line in response.iter_lines() if json.loads(line)["type"] == kind)
+
+
+def test_a_visitor_who_waits_in_line_gets_an_answer_too(site):
+    client, _, _ = site
+    main._one_at_a_time.acquire()                                # another visitor's answer is being written
+    threading.Timer(0.5, main._one_at_a_time.release).start()    # and is finished half a second later
+    events = lines(client.post("/api/ask", json={"question": "Who can join the yoga trial?"}))
+    assert [event["type"] for event in events] == ["search", "waiting", "text", "done"]
+
+
+def test_a_visitor_who_leaves_in_the_middle_of_an_answer_does_not_hold_up_the_next(site, address):
+    client, model, _ = site
+    model.pieces = (time.sleep(0.01) or "and so on " for _ in range(1000))      # ten seconds of writing
+    ask_and_leave(address, "text")
+    assert wait_for(lambda: main._places["waiting"] == 0)                       # the place in line was given back
+    model.pieces = ("Men aged 18 to 65 can join [1].",)
+    events = lines(client.post("/api/ask", json={"question": "Who can join the yoga trial?"}))
+    assert [event["type"] for event in events] == ["search", "text", "done"]    # no "waiting"
+
+
+def test_a_visitor_who_leaves_the_line_gives_the_place_back_and_the_model_is_not_asked(site, address):
+    _, model, _ = site
+    with main._one_at_a_time:                                    # another visitor's answer is being written
+        ask_and_leave(address, "waiting")
+        assert wait_for(lambda: main._places["waiting"] == 0)
+    assert model.asked == []
