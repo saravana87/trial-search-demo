@@ -215,7 +215,8 @@ twice as fast. The website still uses the large one. It keeps closer to the
 format: it names a trial by its title, where the small one sometimes copies
 the heading line with its bars. And it wrote the same text both times for 12
 of the 13 questions, the small one for 9. Thirteen questions cannot settle
-this. The model is one setting (`CHAT_MODEL`), so changing it is one line.
+this, and this check does not see trials that an answer leaves out. The model
+is one setting (`CHAT_MODEL`), so changing it is one line.
 
 Without passages, the large model named 16 trial IDs across the 13 questions.
 14 of them are not in the data; the other 2 were given in the question. That

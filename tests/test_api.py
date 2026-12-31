@@ -1,6 +1,8 @@
 """The web API. The model and the database are test doubles here (tests/doubles.py); the rules are real."""
 import gc
+import html
 import json
+import re
 import threading
 import time
 from contextlib import contextmanager
@@ -161,6 +163,19 @@ def test_the_pages_answer_head_requests_too(site):
     client, _, _ = site
     for path in ("/", "/results", "/healthz"):
         assert client.head(path).status_code == 200, path
+
+
+def test_the_score_on_the_results_page_is_the_score_in_the_saved_file(site):
+    """The numbers and the misses are written into the page by hand. They have to agree with the 30 saved answers."""
+    client, _, _ = site
+    page = client.get("/results").text
+    questions = client.get("/api/results").json()["questions"]["questions"]
+    for mark in ("right", "short", "missed"):
+        written = int(re.search(rf'data-count="{mark}">(\d+)<', page)[1])
+        assert written == sum(q["mark"] == mark for q in questions), mark
+    misses = {q["question"] for q in questions if q["mark"] != "right"}
+    assert {html.unescape(text) for text in re.findall(r"<q>(.+?)</q>", page)} == misses
+    assert f"of {len(questions)}</b>" in page and f"{len(misses)} misses" in page
 
 
 # ---- A model that was taken out of memory ----

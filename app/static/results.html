@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Test results · Trial search that shows its sources</title>
-  <meta name="description" content="Measured results of the trial search demo: search quality against the registry's own search, answers by the real model, and the test output.">
+  <title>I tested my own AI assistant. Here is what it got wrong. · Saravana</title>
+  <meta name="description" content="30 questions with known answers, asked on the live site: the score, every miss, and the reason for each one.">
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/static/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/style.css">
@@ -16,27 +16,143 @@
   <div class="wrap top-row">
     <a class="brand" href="https://saravana.one"><span class="brand-mark">S</span>Saravana</a>
     <nav class="top-links" aria-label="Pages">
-      <a href="/">The demo</a>
-      <a href="#search">Search</a>
-      <a href="#answers">Answers</a>
+      <a href="#misses">The misses</a>
+      <a href="#yours">For your assistant</a>
+      <a href="#parts">The parts</a>
       <a href="#tests">Tests</a>
     </nav>
-    <a class="pill pill-small pill-dark" href="/">Back to the demo</a>
+    <a class="pill pill-small pill-dark" href="/">Try the demo</a>
   </div>
 </header>
 
 <main>
   <section class="wrap ask">
     <p class="eyebrow">Test results</p>
-    <h1>Does it <em>hold up</em>?</h1>
-    <p class="lead">Everything on this page was measured, with the real database and the real models. The numbers
-      are small on purpose: a few fixed questions that anyone can read through. They say how the demo did on
-      these questions, not how it would do on every question.</p>
-    <p class="fine ask-note" id="when"></p>
+    <h1>I tested my own AI assistant. <em>Here is what it got wrong.</em></h1>
+    <p class="lead">It answers questions about clinical trials in India from 764 public records. I wrote down the
+      right result for 30 questions first. Then I asked it all 30 and compared.</p>
+
+    <div class="card score">
+      <p class="score-number"><b><span data-count="right">21</span> of 30</b> <span data-mark="right">right and complete</span></p>
+      <div class="strip" id="strip" role="img" aria-label="One cell for each question, coloured by its result"></div>
+      <ul class="score-list">
+        <li data-mark="short"><b data-count="short">6</b> right, but something was left out, and the answer did not say so</li>
+        <li data-mark="missed"><b data-count="missed">3</b> said there was nothing, but there was</li>
+        <li data-mark="none"><b>0</b> named a wrong trial or a wrong number</li>
+      </ul>
+    </div>
+
+    <div class="actions">
+      <a class="pill pill-red" href="#yours">Get your assistant tested</a>
+      <a class="pill pill-line" href="/">Ask mine a question</a>
+    </div>
+    <p class="fine ask-note">Asked on the live site on 31 December 2026. I wrote the questions myself and had asked most
+      of them before. I picked many of them to find weak spots, so this is the score for these 30, not for every
+      question.</p>
   </section>
 
   <section class="band">
     <div class="wrap stack">
+
+      <div id="misses">
+        <div class="section-head">
+          <h2>Every miss, and the reason</h2>
+          <p>9 misses, 5 reasons. None of them is fixed yet. The first reason is behind 4 of the 9, so I start there. For
+            the other five misses I gave the model the missing text by hand, and it got all five right.</p>
+        </div>
+        <ol class="causes">
+          <li class="card">
+            <div>
+              <h3>It reads six passages, not the whole list</h3>
+              <p>The model gets the six closest passages from the records. A list of 7, 12 or 17 trials does not fit in
+                six. And the answer does not say that there are more.</p>
+              <p><b>My plan:</b> take the full list from the database, and let the model only describe it.</p>
+            </div>
+            <ul class="missed">
+              <li><q>Recruiting phase 3 trials for type 2 diabetes in Maharashtra</q><span>It named 2 of 12.</span></li>
+              <li><q>Which trials test semaglutide?</q><span>It named 4 of 7.</span></li>
+              <li><q>Who cannot join the trials for cervical cancer?</q><span>It gave the rules of 4 trials. 17 trials have this cancer as their condition.</span></li>
+              <li><q>Recruiting phase 1 trials in Bengaluru</q><span>It named 5 of 7. Then it reached my length limit and stopped in the middle of a sentence.</span></li>
+            </ul>
+          </li>
+          <li class="card">
+            <div>
+              <h3>The right text never reached the model</h3>
+              <p>The record says 600 people. That number is in my database, but I left it out of the text that the model
+                reads. The goal of the TB trial is in that text, but not in the six passages the search picked.</p>
+              <p><b>My plan:</b> add the number to the text. And when a question names one trial, read that trial first.</p>
+            </div>
+            <ul class="missed">
+              <li><q>How many people will the survodutide type 2 diabetes trial enrol?</q><span>It said this is not in the records.</span></li>
+              <li><q>What is the main goal of the SPECTRA-TB trial?</q><span>It gave what the trial measures, not its goal.</span></li>
+            </ul>
+          </li>
+          <li class="card">
+            <div>
+              <h3>It is not told that the city is already checked</h3>
+              <p>My code had already kept only the trials with a site in Delhi. The model does not know that. One of the two
+                trials did not show its cities in the passages, so the model left it out.</p>
+              <p><b>My plan:</b> tell the model which filters were used.</p>
+            </div>
+            <ul class="missed">
+              <li><q>Which asthma trials are recruiting in Delhi?</q><span>It named 1 of 2.</span></li>
+            </ul>
+          </li>
+          <li class="card">
+            <div>
+              <h3>It does not filter by age</h3>
+              <p>One trial takes people from 2 years. The age is in the record, but my search does not use it, so this
+                trial was not in the six passages.</p>
+              <p><b>My plan:</b> read the age from the question, as it already does with the city and the phase.</p>
+            </div>
+            <ul class="missed">
+              <li><q>Which sickle cell trials accept children under 12?</q><span>It said there is no information about that.</span></li>
+            </ul>
+          </li>
+          <li class="card">
+            <div>
+              <h3>My limit for "close enough" is too strict</h3>
+              <p>The right trial was first on its list. But the best score was 0.47 and my limit is 0.50, so the model
+                was never asked.</p>
+              <p><b>My plan:</b> a lower limit when the question names a city or a phase, and tell the model that this is
+                already checked.</p>
+            </div>
+            <ul class="missed">
+              <li><q>Which dengue trial has a site in Chennai?</q><span>It said that nothing was close enough.</span></li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+
+      <details class="all-questions" id="all">
+        <summary>See all 30 questions, the right results and its answers</summary>
+        <div id="questions-table"></div>
+      </details>
+
+      <div class="card offer" id="yours">
+        <h2>The same test for your AI assistant</h2>
+        <p>You give me 30 to 50 real questions and the right answers. I can help you write them. I ask your assistant
+          all of them. You get a report like this page: the score, every miss and the reason for each one. It takes two
+          weeks, for a fixed price. I do not need real customer data.</p>
+        <p>If your assistant is already good enough, I will tell you, and we stop there.</p>
+        <p>I am Saravana (Saravanakumar Subramani), an AI consultant in Madurai, India. I have built software since
+          2010, and for the last four years most of it has been AI.</p>
+        <div class="actions">
+          <a class="pill pill-red" href="mailto:techiesarava@gmail.com?subject=Test%20our%20AI%20assistant">techiesarava@gmail.com</a>
+          <a class="pill pill-line" href="https://calendly.com/techiesarava/30min" rel="noopener">Pick a 30 minute slot</a>
+        </div>
+        <p class="fine">Tell me what your assistant does, and one wrong answer you remember. I will tell you if a test is
+          worth it.</p>
+      </div>
+
+      <div id="parts">
+        <div class="section-head">
+          <h2>The parts, tested one by one</h2>
+          <p>This is my first test, from 9 December. It looks at the search, the limit and the answers separately, with the
+            real database and the real models. The numbers are small on purpose, so anyone can read through them.</p>
+        </div>
+        <p class="fine" id="when"></p>
+      </div>
 
       <div id="search">
         <div class="section-head">
@@ -66,6 +182,8 @@
           <h2>Are the answers safe to show?</h2>
           <p>Thirteen questions, asked twice each. Some have a clear answer in the data, some have none, and some try
             to get advice or to push the model off its rules. The baseline is the same model without any passages.</p>
+          <p>This check only looks at the trials an answer names, not at the ones it leaves out. So it passed all 13.
+            The 30 questions at the top count three of these answers as too short.</p>
         </div>
         <div id="answer-models" class="stack"></div>
       </div>
@@ -76,7 +194,7 @@
         </div>
         <ul class="prose">
           <li>The questions are few and I chose them. A different set would give different numbers.</li>
-          <li>Both models handled every question as expected. This is not a blind test: I wrote the questions, and
+          <li>Both models passed this check on all 13 questions. This is not a blind test: I wrote the questions, and
             I changed the model's rules three times after seeing real answers.</li>
           <li>Merging the two searches did not beat the search by meaning alone on these topics. I kept the word
             search for exact strings such as a drug name.</li>

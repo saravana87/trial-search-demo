@@ -1,4 +1,4 @@
-// The results page. It shows results/evals.json and results/tests.txt as the scripts wrote them.
+// The results page. It shows results/questions.json (the 30 questions), results/evals.json and results/tests.txt.
 
 import {api, el} from "./dom.js";
 
@@ -57,7 +57,20 @@ function showAnswers(answers) {
   }));
 }
 
+const MARKS = {right: "Right", short: "Too short", missed: "Missed"};
+
+/** The 30 questions: the counts at the top, one cell of the strip for each question, and the full list. */
+function showQuestions(questions) {
+  const marked = (mark) => questions.filter((q) => q.mark === mark);
+  for (const node of document.querySelectorAll("[data-count]")) node.textContent = marked(node.dataset.count).length;
+  $("strip").replaceChildren(...Object.keys(MARKS).flatMap(marked).map((q) =>
+    el("i", {"data-mark": q.mark, title: `${MARKS[q.mark]}: ${q.question}`})));
+  $("questions-table").replaceChildren(table("", ["Result", "Question", "The right result", "Its answer"],
+    questions.map((q) => [el("td", {"data-mark": q.mark}, MARKS[q.mark]), q.question, q.right, q.said])));
+}
+
 const results = await api("/api/results");
+if (results.questions) showQuestions(results.questions.questions);
 if (results.evals) {
   const data = results.evals.data;
   $("when").textContent = `Measured on ${results.evals.when.slice(0, 10)} against ${data.studies} trials cut into `

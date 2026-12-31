@@ -98,9 +98,11 @@ def results():
     """The saved test output and eval numbers, exactly as the scripts wrote them."""
     tests = RESULTS / "tests.txt"
     evals = RESULTS / "evals.json"
+    questions = RESULTS / "questions.json"
     return {
         "tests": tests.read_text(encoding="utf-8") if tests.exists() else None,
         "evals": json.loads(evals.read_text(encoding="utf-8")) if evals.exists() else None,
+        "questions": json.loads(questions.read_text(encoding="utf-8")) if questions.exists() else None,
     }
 
 
