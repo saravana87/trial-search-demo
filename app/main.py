@@ -142,7 +142,8 @@ class ClosingStream(StreamingResponse):
 def ask(body: Ask, request: Request):
     """Search, then let the model write. The answer is a stream of JSON lines:
 
-    {"type": "search", ...}    the filters, the numbered sources and the matching trials
+    {"type": "read", ...}      the filters and the full list of trials. This needs no model, so it comes at once
+    {"type": "search", ...}    the numbered sources and the closest trials
     {"type": "waiting"}        another visitor's answer is being written first
     {"type": "loading"}        the model is not in memory yet, so the first word takes longer
     {"type": "text", ...}      a piece of the answer
@@ -154,19 +155,25 @@ def ask(body: Ask, request: Request):
     started = time.monotonic()
     try:
         with store.connect() as db:
-            found = search.search(db, _embed, body.question, cities, chosen)
-    except Unavailable:
-        raise HTTPException(503, "The search model is not reachable right now. Try again in a minute.")
+            found = search.read(db, body.question, cities, chosen)
     except Exception:
-        log.exception("search failed")
+        log.exception("the database did not answer")
         raise HTTPException(503, "The database is not reachable right now. Try again in a minute.")
-    found["seconds"] = round(time.monotonic() - started, 2)
-    return ClosingStream(_events(found), media_type="application/x-ndjson",
+    return ClosingStream(_events(found, started), media_type="application/x-ndjson",
                          headers={"X-Accel-Buffering": "no"})      # tells nginx to pass each line on at once
 
 
-def _events(found):
-    yield _line({"type": "search", **found})
+def _events(found, started):
+    yield _line({"type": "read", **found})
+    try:
+        with store.connect() as db:
+            passages = search.passages(db, _embed, found)
+    except Exception as problem:
+        log.warning("no passages: %s", problem)
+        yield _line({"type": "done", "answer": None, "why": "search_unavailable"})
+        return
+    yield _line({"type": "search", "seconds": round(time.monotonic() - started, 2), **passages})
+    found = found | passages
     if found["nothing_found"]:
         yield _line({"type": "done", "answer": None, "why": "nothing_found"})
         return
@@ -186,7 +193,8 @@ def _events(found):
             if MODEL.loaded() is False:
                 yield _line({"type": "loading"})
             text, stats = "", {}
-            for piece in MODEL.stream(answer.messages(found["question"], found["sources"])):
+            full_list = found["full_list"] if found["full_list"]["is_the_answer"] else None
+            for piece in MODEL.stream(answer.messages(found["question"], found["sources"], full_list)):
                 if isinstance(piece, dict):
                     stats = piece
                 else:

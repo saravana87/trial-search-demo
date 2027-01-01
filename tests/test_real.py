@@ -9,8 +9,9 @@ import os
 import psycopg
 import pytest
 
-from app import answer, config, search, store
+from app import answer, config, lists, search, store
 from app.filters import Filters
+from app.filters import read as read_filters
 from app.ollama import Ollama
 
 pytestmark = pytest.mark.skipif(os.environ.get("RUN_REAL_TESTS") != "1",
@@ -77,6 +78,54 @@ def test_real_search_by_meaning_finds_other_wording(db):
     assert "hypertension" in conditions                     # the question never says "hypertension"
 
 
+# ---- The full list ----
+
+def _list(db, question, cities=()):
+    filters, topic = read_filters(question, cities)
+    return search.full_list(db, question, topic, filters)
+
+
+def test_real_every_trial_is_on_the_list_for_its_own_conditions(db):
+    """Takes every condition in the records and asks for it. Each trial that has the condition must be on the list."""
+    names = [row["name"] for row in db.execute("select distinct name from trials, unnest(conditions) as name")]
+    asked = {name: " & ".join(term.query for term in lists.read(name)[0]) for name in names}
+    asked = {name: query for name, query in asked.items() if query}
+    missed = db.execute(
+        "select c.name, t.nct_id from unnest(%s::text[], %s::text[]) as c(name, query)"
+        " join trials t on c.name = any(t.conditions)"
+        f" where not {store.NAMES} @@ to_tsquery('english', c.query)", [list(asked), list(asked.values())]).fetchall()
+    assert len(asked) > 1000
+    assert len(missed) <= 4, missed             # "Type I" and "Type II" in other illnesses, and one odd apostrophe
+
+
+def test_real_a_list_holds_every_trial_and_only_what_passes_the_filters(db):
+    full = _list(db, "Recruiting phase 3 trials for type 2 diabetes in Maharashtra")
+    ids = [trial["nct_id"] for trial in full["trials"]]
+    by_condition = db.execute(
+        "select nct_id from trials where status = 'RECRUITING' and 'PHASE3' = any(phases) and 'Maharashtra' = any(states)"
+        " and array_to_string(conditions, ';') ~* 'type ?2'").fetchall()
+    assert full["is_the_answer"] and len(by_condition) == 12 and {row["nct_id"] for row in by_condition} <= set(ids)
+    assert all(t["status"] == "RECRUITING" and "PHASE3" in t["phases"] and "Maharashtra" in t["states"]
+               for t in full["trials"])
+
+
+def test_real_without_diabetes_is_not_about_diabetes(db):
+    titles = [trial["title"].lower() for trial in _list(db, "trials for type 2 diabetes")["trials"]]
+    assert len(titles) > 20 and not any("obesity without type 2 diabetes" in title for title in titles)
+
+
+def test_real_two_drugs_written_as_one_word_are_both_found(db):
+    found = " ".join(" ".join(row["interventions"]) for row in db.execute(
+        "select interventions from trials where nct_id = any(%s)",
+        [[trial["nct_id"] for trial in _list(db, "Which trials test dapagliflozin?")["trials"]]]))
+    assert "Balcinrenone/dapagliflozin" in found
+
+
+def test_real_a_topic_that_is_not_there_gives_no_list(db):
+    full = _list(db, "Are there any trials for Ebola?")
+    assert full["count"] == 0 and full["not_found"] == ["ebola"] and not full["is_the_answer"]
+
+
 def test_real_search_model_gives_1024_numbers():
     assert len(embed("knee pain")) == 1024
 
@@ -85,7 +134,8 @@ def _ask(db, question):
     found = search.search(db, embed, question, [])
     if found["nothing_found"]:
         return found, "", None
-    text = "".join(piece for piece in MODEL.stream(answer.messages(question, found["sources"])) if isinstance(piece, str))
+    prompt = answer.messages(question, found["sources"], found["full_list"] if found["full_list"]["is_the_answer"] else None)
+    text = "".join(piece for piece in MODEL.stream(prompt) if isinstance(piece, str))
     return found, text, answer.check(text, found["sources"])
 
 

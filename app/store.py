@@ -10,6 +10,14 @@ from psycopg.rows import dict_row
 from . import config
 
 PASSAGE = "p.id, p.nct_id, p.section, p.part, p.body"
+# What a trial names: its title, conditions and treatments, as word stems. Two things need care:
+#   - "Obesity without type 2 diabetes" is not about diabetes, so the title is cut at "without". "With or without
+#     drug X" is about drug X, so there it is not.
+#   - Postgres reads "Placebo/dapagliflozin" as one word and "BMS-986454" as a word and a negative number, so both
+#     signs become spaces.
+NAMES = r"""to_tsvector('english', translate(
+    regexp_replace(regexp_replace(t.title, '\mwith\s*(or|and|,|/)\s*without\M', ' ', 'gi'), '\mwithout\M.*', '', 'i')
+    || ' ; ' || array_to_string(t.conditions, ' ; ') || ' ; ' || array_to_string(t.interventions, ' ; '), '/-', '  '))"""
 
 
 def connect():
@@ -76,6 +84,21 @@ def newest_overviews(db, filters, limit):
     return db.execute(
         f"select {PASSAGE} from passages p join trials t using (nct_id)"
         f" where {where} and p.section = 'overview' order by p.nct_id desc limit %s", [*values, limit]).fetchall()
+
+
+def named_by_any(db, queries):
+    """For each word query: does any trial name it in its title, conditions or treatments?"""
+    checks = ", ".join("bool_or(n.names @@ to_tsquery('english', %s))" for _ in queries)
+    return db.execute(f"select array[{checks}] as found from (select {NAMES} as names from trials t) as n",
+                      list(queries)).fetchone()["found"]
+
+
+def full_list(db, query, filters):
+    """The IDs of ALL trials that pass the filters and name the words, newest first. No query: the filters decide."""
+    where, values = _where(filters)
+    if query:
+        where, values = f"{where} and {NAMES} @@ to_tsquery('english', %s)", [*values, query]
+    return [row["nct_id"] for row in db.execute(f"select t.nct_id from trials t where {where} order by t.nct_id desc", values)]
 
 
 def trials(db, nct_ids):

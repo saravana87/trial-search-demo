@@ -13,6 +13,7 @@ import uvicorn
 from fastapi.testclient import TestClient
 
 from app import config, main
+from app.ollama import Unavailable
 from tests.doubles import TRIALS, FakeModel, source
 
 ABOUT = {
@@ -27,10 +28,13 @@ def found(**changes):
             "filters": {"status": None, "phase": None, "state": None, "city": None, "trial_ids": []},
             "read_from_question": {"status": None, "phase": None, "state": None, "city": None, "trial_ids": []},
             "matching_trials": 764, "how": "both", "best_similarity": 0.7, "nothing_found": False,
+            "full_list": {"asked": False, "is_the_answer": False, "count": 1, "words": ["yoga"], "not_found": [],
+                          "not_used": [], "other_names": [], "trials": [TRIALS["NCT00000001"]]},
             "sources": [source(1)], "trials": [TRIALS["NCT00000001"]], **changes}
 
 
 RESULT = {}        # what the canned search returns; a test may put another result in
+PASSAGES = ("how", "best_similarity", "nothing_found", "sources", "trials")      # the second half of it
 
 
 @pytest.fixture
@@ -43,13 +47,17 @@ def site(monkeypatch):
     def no_database():
         yield None
 
-    def canned_search(db, embed, question, cities, chosen=None):
+    def canned_read(db, question, cities, chosen=None):
         asked.append({"question": question, "cities": cities, "chosen": chosen})
-        return RESULT["value"]
+        return {key: value for key, value in RESULT["value"].items() if key not in PASSAGES}
+
+    def canned_passages(db, embed, found):
+        return {key: RESULT["value"][key] for key in PASSAGES}
 
     monkeypatch.setattr(main, "MODEL", model)
     monkeypatch.setattr(main.store, "connect", no_database)
-    monkeypatch.setattr(main.search, "search", canned_search)
+    monkeypatch.setattr(main.search, "read", canned_read)
+    monkeypatch.setattr(main.search, "passages", canned_passages)
     monkeypatch.setattr(main, "_about", lambda: ABOUT)
     monkeypatch.setattr(config, "MODEL_ENABLED", True)
     monkeypatch.setattr(main, "_one_at_a_time", threading.Semaphore(1))
@@ -66,10 +74,30 @@ def lines(response):
 def test_an_answer_comes_as_search_then_text_then_the_checks(site):
     client, model, _ = site
     events = lines(client.post("/api/ask", json={"question": "Who can join the yoga trial?"}))
-    assert [event["type"] for event in events] == ["search", "text", "done"]
-    assert events[0]["sources"][0]["n"] == 1
+    assert [event["type"] for event in events] == ["read", "search", "text", "done"]
+    assert events[1]["sources"][0]["n"] == 1
     assert events[-1]["answer"] == "Men aged 18 to 65 can join [1]." and events[-1]["checks"]["passed"]
     assert len(model.asked) == 1
+
+
+def test_the_full_list_comes_first_and_the_model_is_asked_to_describe_it(site):
+    client, model, _ = site
+    RESULT["value"] = found(full_list={**found()["full_list"], "asked": True, "is_the_answer": True})
+    sent = lines(client.post("/api/ask", json={"question": "Which trials test yoga?"}))
+    assert sent[0]["type"] == "read" and sent[0]["full_list"]["count"] == 1
+    assert model.asked[0][0]["content"] == main.answer.LIST_RULES
+
+
+def test_the_full_list_comes_even_when_the_search_model_is_away(site, monkeypatch):
+    client, model, _ = site
+
+    def no_search_model(*_):
+        raise Unavailable("the search model is switched off")
+
+    monkeypatch.setattr(main.search, "passages", no_search_model)
+    sent = lines(client.post("/api/ask", json={"question": "Which trials test yoga?"}))
+    assert sent[0]["full_list"]["trials"] and sent[-1] == {"type": "done", "answer": None, "why": "search_unavailable"}
+    assert model.asked == []
 
 
 def test_an_answer_that_fails_the_checks_is_sent_with_its_problems(site):
@@ -91,7 +119,7 @@ def test_with_the_model_switched_off_the_sources_still_come(site, monkeypatch):
     client, model, _ = site
     monkeypatch.setattr(config, "MODEL_ENABLED", False)
     events = lines(client.post("/api/ask", json={"question": "Who can join the yoga trial?"}))
-    assert events[0]["sources"] and events[-1]["why"] == "model_off" and model.asked == []
+    assert events[1]["sources"] and events[-1]["why"] == "model_off" and model.asked == []
 
 
 def test_when_the_model_does_not_answer_nothing_is_made_up(site):
@@ -216,14 +244,14 @@ def test_the_page_is_told_when_the_model_has_to_be_loaded_first(site):
     client, model, _ = site
     model.in_memory = False
     events = lines(client.post("/api/ask", json={"question": "Who can join the yoga trial?"}))
-    assert [event["type"] for event in events] == ["search", "loading", "text", "done"]
+    assert [event["type"] for event in events] == ["read", "search", "loading", "text", "done"]
 
 
 def test_no_loading_line_when_the_model_server_does_not_say(site):
     client, model, _ = site
     model.in_memory = None
     events = lines(client.post("/api/ask", json={"question": "Who can join the yoga trial?"}))
-    assert [event["type"] for event in events] == ["search", "text", "done"]
+    assert [event["type"] for event in events] == ["read", "search", "text", "done"]
 
 
 # ---- Waiting in line, and leaving ----
@@ -252,7 +280,7 @@ def test_a_visitor_who_waits_in_line_gets_an_answer_too(site):
     main._one_at_a_time.acquire()                                # another visitor's answer is being written
     threading.Timer(0.5, main._one_at_a_time.release).start()    # and is finished half a second later
     events = lines(client.post("/api/ask", json={"question": "Who can join the yoga trial?"}))
-    assert [event["type"] for event in events] == ["search", "waiting", "text", "done"]
+    assert [event["type"] for event in events] == ["read", "search", "waiting", "text", "done"]
 
 
 def test_a_visitor_who_leaves_in_the_middle_of_an_answer_does_not_hold_up_the_next(site, address):
@@ -262,7 +290,7 @@ def test_a_visitor_who_leaves_in_the_middle_of_an_answer_does_not_hold_up_the_ne
     assert wait_for(lambda: main._places["waiting"] == 0)                       # the place in line was given back
     model.pieces = ("Men aged 18 to 65 can join [1].",)
     events = lines(client.post("/api/ask", json={"question": "Who can join the yoga trial?"}))
-    assert [event["type"] for event in events] == ["search", "text", "done"]    # no "waiting"
+    assert [event["type"] for event in events] == ["read", "search", "text", "done"]    # no "waiting"
 
 
 def test_a_visitor_who_leaves_the_line_gives_the_place_back_and_the_model_is_not_asked(site, address):

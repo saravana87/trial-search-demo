@@ -65,7 +65,12 @@
       </form>
 
       <div class="desk">
-        <article class="card answer" id="answer"></article>
+        <article class="card answer" id="answer">
+          <h2>Answer</h2>
+          <p class="asked" id="asked"></p>
+          <div id="from-database"></div>
+          <div id="from-model"></div>
+        </article>
         <div class="sources">
           <h2 class="small-head">The sources <span class="fine" id="sources-note"></span></h2>
           <ol id="sources" class="source-list"></ol>
@@ -88,13 +93,14 @@
       </li>
       <li>
         <i data-by="database">database</i>
-        <h3>Find the passages</h3>
-        <p>Postgres searches twice inside the filters: by meaning (pgvector) and by shared words. The two lists are merged.</p>
+        <h3>Find the trials</h3>
+        <p>Ask for trials, and Postgres gives the full list: every trial with your words in its title, conditions or treatments. For the text it also searches
+          for passages, by meaning (pgvector) and by shared words.</p>
       </li>
       <li>
         <i data-by="model">model</i>
         <h3>Write the answer</h3>
-        <p>The model gets the six best passages and nothing else. It must put a source number behind every sentence, or say it found nothing.</p>
+        <p>The model gets six passages and nothing else. It must put a source number behind every sentence, or say it found nothing.</p>
       </li>
       <li>
         <i data-by="code">code</i>
@@ -110,7 +116,8 @@
           <li>They can tell that a sentence points to a real passage that was found for your question.</li>
           <li>They can catch a made-up source, a trial that was never found, and a number that is not in the text.</li>
           <li>They cannot tell that a sentence is a fair reading of its passage. That is why the passage sits next to the answer.</li>
-          <li>The answer comes from the six closest passages, not from all records. It is a starting point, not a full list.</li>
+          <li>A list of trials comes from the database and is complete for the words it shows. The text comes from six passages,
+            not from all records. When more trials fit, the page says how many.</li>
         </ul>
       </div>
       <aside class="card facts">

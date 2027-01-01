@@ -75,3 +75,13 @@ def test_the_model_is_given_the_rules_the_passages_and_the_question_and_nothing_
     assert answer.NOT_IN_DATA in system["content"] and answer.NO_ADVICE in system["content"]
     assert user["content"].startswith("Passages:\n\n[1] NCT00000001 | Yoga for tobacco craving")
     assert "[2] NCT00000002" in user["content"] and user["content"].endswith("Question: Who can join?")
+
+
+def test_for_a_list_the_model_gets_the_rules_for_a_list():
+    system, user = answer.messages("Which trials test yoga?", SOURCES, {"not_used": []})
+    assert system["content"] == answer.LIST_RULES and "does not look at" not in user["content"]
+
+
+def test_what_the_list_cannot_look_at_is_handed_to_the_model():
+    _, user = answer.messages("Which yoga trials accept children?", SOURCES, {"not_used": ["children"]})
+    assert 'The list does not look at "children"' in user["content"]

@@ -110,8 +110,9 @@ because at most two passages come from the same trial. When the question names
 one or two trials by their registry ID, the search is limited to them and they
 may fill more of the list.
 
-Cost: the answer is built from six passages, not from everything that
-matches. The page says so, and the model is told never to state totals.
+Cost: the text is built from six passages, not from everything that matches.
+When more trials fit, the page says how many and lists them (point 21), and
+the model is told never to state totals.
 
 ## 10. Three ways to say "nothing found"
 
@@ -256,6 +257,45 @@ the model takes 10 GB of memory, and most hours nobody visits.
 Cost: a page that is opened and closed again still loads the model for 15
 minutes. And a question sent in the first seconds waits as long as before.
 
+## 21. A question for trials is answered by the database, not by the model
+
+My own test of 30 questions showed it: "which trials" questions were the
+weakest part. The model read six passages, so a list of 12 trials came out as
+two, and the answer did not say that there were more.
+
+Now rules decide whether a question asks for trials and which words say what
+it is about (`app/lists.py`). The database then gives every trial that passes
+the filters and has these words in its title, conditions or treatments. That
+list is the answer. It needs no model, so it is on the page at once. The model
+reads the first six trials on it and only says what they test.
+
+What makes the list more than a word search:
+
+- Words are compared by their stem, and short tables hold other names:
+  "carcinoma" for "cancer", "hypertension" for "high blood pressure". A wide
+  word also finds its kinds: "cancer" finds myeloma, but "myeloma" does not
+  find every cancer. Portal hypertension is another illness than high blood
+  pressure, so it does not count.
+- A title is cut at "without". "Obesity without type 2 diabetes" is not about
+  diabetes. The registry's own search lists such trials, mine does not.
+- Postgres reads "Balcinrenone/dapagliflozin" and "BMS-986454" in its own way
+  and would miss both drugs. Both signs become spaces first.
+- A word that no trial has is reported. "No trial in this copy has Ebola in
+  its title, conditions or treatments" is an exact answer, and it is never
+  turned into a list of something else.
+- Words about age and sex do not shorten the list, because a record holds them
+  in other fields. The page says that they were not used, and the model is
+  asked to read for them.
+
+For any other question the same look-up tells how many trials are about the
+topic, and the page says how many of them the answer did not read.
+
+Cost: the rules only know the names I wrote down. A trial that calls the
+illness something else is missed. So the page shows which words it used, and
+lists trials that are only close in meaning in a group of their own. It also
+counts a trial too many now and then: "lung cancer" finds one about another
+tumour that uses a pulmonary function test.
+
 ## What trying real questions changed
 
 - The threshold got its two exceptions (point 10), after a comparison of two
@@ -267,6 +307,7 @@ minutes. And a question sent in the first seconds waits as long as before.
 - The refusal to give advice became an agreed word (point 13).
 - The context size (point 19).
 - Waking the model when the page opens (point 20).
+- The full list from the database (point 21).
 
 ## What I would do next
 

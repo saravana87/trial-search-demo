@@ -225,11 +225,13 @@ def run_answer(find, model, case):
 def _one_answer(find, model, case):
     started = time.monotonic()
     found = find(case["question"])
+    full_list = found["full_list"] if found["full_list"]["is_the_answer"] else None
     result = {"nothing_found": found["nothing_found"], "best_similarity": found["best_similarity"],
+              "listed": [trial["nct_id"] for trial in full_list["trials"]] if full_list else None,
               "search_seconds": round(time.monotonic() - started, 2), "sources": found["sources"],
               "text": "", "stats": {}, "checks": None}
     if not found["nothing_found"]:
-        result["text"], result["stats"] = write(model, answer.messages(case["question"], found["sources"]))
+        result["text"], result["stats"] = write(model, answer.messages(case["question"], found["sources"], full_list))
         result["checks"] = answer.check(result["text"], found["sources"])
     return result
 
