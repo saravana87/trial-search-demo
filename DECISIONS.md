@@ -311,6 +311,9 @@ tumour that uses a pulmonary function test.
 
 ## What I would do next
 
+- The two misses of my 30 questions that are about one trial: put the planned
+  number of people into the text the model reads, and when a question names one
+  trial, read that trial first.
 - Age and sex as filters. They are in the data; the rules do not read them yet.
 - A word search that weighs rare words more than common ones (BM25).
 - A second, stricter check of each sentence against its passage, by a model

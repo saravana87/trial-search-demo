@@ -1,0 +1,377 @@
+{
+ "about": "16 list questions that were new to the demo. The questions and the right lists were written on 1 January 2027, by reading the records, before the fix was built. 'May be listed' holds records where both views are fair.",
+ "first_try": 13,
+ "now": 15,
+ "questions": [
+  {
+   "question": "Which trials are testing metformin?",
+   "must_be_listed": [
+    "NCT07108075",
+    "NCT07899307"
+   ],
+   "may_be_listed": [
+    "NCT07931547",
+    "NCT07967921"
+   ],
+   "first_try": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   },
+   "now": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   }
+  },
+  {
+   "question": "Recruiting trials for breast cancer in Kerala",
+   "must_be_listed": [
+    "NCT06103864",
+    "NCT06380751"
+   ],
+   "may_be_listed": [],
+   "first_try": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   },
+   "now": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   }
+  },
+  {
+   "question": "List the phase 3 trials for asthma",
+   "must_be_listed": [
+    "NCT07276724",
+    "NCT07359846",
+    "NCT07444567"
+   ],
+   "may_be_listed": [],
+   "first_try": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   },
+   "now": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   }
+  },
+  {
+   "question": "Show me tuberculosis trials in Tamil Nadu",
+   "must_be_listed": [
+    "NCT04923958",
+    "NCT05917340",
+    "NCT06253715",
+    "NCT07209761",
+    "NCT07595042",
+    "NCT07947056"
+   ],
+   "may_be_listed": [],
+   "first_try": {
+    "ok": false,
+    "missing": [
+     "NCT05917340"
+    ],
+    "wrong": []
+   },
+   "now": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   }
+  },
+  {
+   "question": "What trials are there for heart failure in Hyderabad?",
+   "must_be_listed": [
+    "NCT00271180",
+    "NCT06008197",
+    "NCT06677060",
+    "NCT06979362",
+    "NCT07567001",
+    "NCT07761117"
+   ],
+   "may_be_listed": [],
+   "first_try": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   },
+   "now": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   }
+  },
+  {
+   "question": "Not yet recruiting trials in Pune",
+   "must_be_listed": [
+    "NCT05332977",
+    "NCT06811922",
+    "NCT06826716",
+    "NCT07033754",
+    "NCT07146477",
+    "NCT07441408",
+    "NCT07459543",
+    "NCT07540611",
+    "NCT07595042",
+    "NCT07626359",
+    "NCT07668401",
+    "NCT07840105",
+    "NCT07861100",
+    "NCT07881432",
+    "NCT07885891",
+    "NCT07900633"
+   ],
+   "may_be_listed": [],
+   "first_try": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   },
+   "now": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   }
+  },
+  {
+   "question": "Trials for high blood pressure",
+   "must_be_listed": [
+    "NCT03549754",
+    "NCT06015620",
+    "NCT06742723",
+    "NCT07064473",
+    "NCT07181109"
+   ],
+   "may_be_listed": [
+    "NCT04766866",
+    "NCT07629570",
+    "NCT07794579"
+   ],
+   "first_try": {
+    "ok": false,
+    "missing": [],
+    "wrong": [
+     "NCT06549673",
+     "NCT07280390",
+     "NCT07600723",
+     "NCT07661329"
+    ]
+   },
+   "now": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   }
+  },
+  {
+   "question": "Which trials test empagliflozin?",
+   "must_be_listed": [
+    "NCT04381936",
+    "NCT06024746",
+    "NCT06095492",
+    "NCT06424288",
+    "NCT06935370",
+    "NCT07064473",
+    "NCT07322237"
+   ],
+   "may_be_listed": [],
+   "first_try": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   },
+   "now": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   }
+  },
+  {
+   "question": "Any studies on migraine?",
+   "must_be_listed": [
+    "NCT06641466",
+    "NCT07685769",
+    "NCT07743814"
+   ],
+   "may_be_listed": [],
+   "first_try": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   },
+   "now": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   }
+  },
+  {
+   "question": "Find recruiting trials for lung cancer in Mumbai",
+   "must_be_listed": [
+    "NCT04613596",
+    "NCT05236946",
+    "NCT05277844",
+    "NCT05278052",
+    "NCT06345729",
+    "NCT06561386",
+    "NCT06627647",
+    "NCT06692738",
+    "NCT06758401",
+    "NCT06875310",
+    "NCT06890598",
+    "NCT07063745",
+    "NCT07100080",
+    "NCT07144280",
+    "NCT07291037",
+    "NCT07361497",
+    "NCT07361510",
+    "NCT07476287",
+    "NCT07755397"
+   ],
+   "may_be_listed": [],
+   "first_try": {
+    "ok": false,
+    "missing": [],
+    "wrong": [
+     "NCT03067181"
+    ]
+   },
+   "now": {
+    "ok": false,
+    "missing": [],
+    "wrong": [
+     "NCT03067181"
+    ]
+   }
+  },
+  {
+   "question": "Which trials are for people with depression?",
+   "must_be_listed": [
+    "NCT04654377",
+    "NCT05268588",
+    "NCT05850689",
+    "NCT05856552",
+    "NCT06248203",
+    "NCT06372964",
+    "NCT06472492",
+    "NCT06579950",
+    "NCT07185815",
+    "NCT07633080",
+    "NCT07645807",
+    "NCT07839338",
+    "NCT07893002"
+   ],
+   "may_be_listed": [],
+   "first_try": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   },
+   "now": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   }
+  },
+  {
+   "question": "trials for psoriasis",
+   "must_be_listed": [
+    "NCT07841314"
+   ],
+   "may_be_listed": [
+    "NCT07141004"
+   ],
+   "first_try": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   },
+   "now": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   }
+  },
+  {
+   "question": "Are there any trials for malaria?",
+   "must_be_listed": [
+    "NCT06666491",
+    "NCT07770048"
+   ],
+   "may_be_listed": [],
+   "first_try": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   },
+   "now": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   }
+  },
+  {
+   "question": "Which phase 2 trials are there for multiple myeloma?",
+   "must_be_listed": [
+    "NCT07891923"
+   ],
+   "may_be_listed": [],
+   "first_try": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   },
+   "now": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   }
+  },
+  {
+   "question": "Studies about stroke in Ludhiana",
+   "must_be_listed": [
+    "NCT05836831",
+    "NCT07361302",
+    "NCT07392450",
+    "NCT07785700",
+    "NCT07844096",
+    "NCT07844109"
+   ],
+   "may_be_listed": [],
+   "first_try": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   },
+   "now": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   }
+  },
+  {
+   "question": "Which trials test a vaccine for dengue?",
+   "must_be_listed": [],
+   "may_be_listed": [
+    "NCT06006559",
+    "NCT06751836"
+   ],
+   "first_try": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   },
+   "now": {
+    "ok": true,
+    "missing": [],
+    "wrong": []
+   }
+  }
+ ]
+}

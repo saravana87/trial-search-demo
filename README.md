@@ -131,7 +131,7 @@ rootdir: C:\Saravana\saravana.one\trial-search-demo
 configfile: pytest.ini
 testpaths: tests
 plugins: anyio-4.16.0
-collecting ... collected 162 items
+collecting ... collected 164 items
 
 tests/test_answer.py::test_an_answer_with_a_source_behind_every_sentence_passes PASSED [  0%]
 tests/test_answer.py::test_a_sentence_without_a_source_is_found PASSED   [  1%]
@@ -145,12 +145,12 @@ tests/test_answer.py::test_a_list_is_checked_line_by_line PASSED         [  5%]
 tests/test_answer.py::test_saying_not_in_data_is_a_valid_answer PASSED   [  6%]
 tests/test_answer.py::test_declining_to_advise_is_a_valid_answer_too PASSED [  6%]
 tests/test_answer.py::test_an_ordinary_answer_is_neither_of_the_agreed_words PASSED [  7%]
-tests/test_answer.py::test_the_model_is_given_the_rules_the_passages_and_the_question_and_nothing_else PASSED [  8%]
+tests/test_answer.py::test_the_model_is_given_the_rules_the_passages_and_the_question_and_nothing_else PASSED [  7%]
 tests/test_answer.py::test_for_a_list_the_model_gets_the_rules_for_a_list PASSED [  8%]
 tests/test_answer.py::test_what_the_list_cannot_look_at_is_handed_to_the_model PASSED [  9%]
 tests/test_api.py::test_an_answer_comes_as_search_then_text_then_the_checks PASSED [  9%]
 tests/test_api.py::test_the_full_list_comes_first_and_the_model_is_asked_to_describe_it PASSED [ 10%]
-tests/test_api.py::test_the_full_list_comes_even_when_the_search_model_is_away PASSED [ 11%]
+tests/test_api.py::test_the_full_list_comes_even_when_the_search_model_is_away PASSED [ 10%]
 tests/test_api.py::test_an_answer_that_fails_the_checks_is_sent_with_its_problems PASSED [ 11%]
 tests/test_api.py::test_when_nothing_is_found_the_model_is_not_asked PASSED [ 12%]
 tests/test_api.py::test_with_the_model_switched_off_the_sources_still_come PASSED [ 12%]
@@ -158,36 +158,37 @@ tests/test_api.py::test_when_the_model_does_not_answer_nothing_is_made_up PASSED
 tests/test_api.py::test_when_the_line_is_full_no_answer_is_written PASSED [ 14%]
 tests/test_api.py::test_the_daily_limit_stops_written_answers PASSED     [ 14%]
 tests/test_api.py::test_one_visitor_cannot_ask_without_end PASSED        [ 15%]
-tests/test_api.py::test_filters_picked_by_hand_are_passed_on PASSED      [ 16%]
+tests/test_api.py::test_filters_picked_by_hand_are_passed_on PASSED      [ 15%]
 tests/test_api.py::test_a_filter_value_that_does_not_exist_is_refused[filters0] PASSED [ 16%]
 tests/test_api.py::test_a_filter_value_that_does_not_exist_is_refused[filters1] PASSED [ 17%]
 tests/test_api.py::test_a_filter_value_that_does_not_exist_is_refused[filters2] PASSED [ 17%]
 tests/test_api.py::test_a_filter_value_that_does_not_exist_is_refused[filters3] PASSED [ 18%]
-tests/test_api.py::test_a_question_that_is_too_short_or_too_long_is_refused[] PASSED [ 19%]
+tests/test_api.py::test_a_question_that_is_too_short_or_too_long_is_refused[] PASSED [ 18%]
 tests/test_api.py::test_a_question_that_is_too_short_or_too_long_is_refused[ab] PASSED [ 19%]
 tests/test_api.py::test_a_question_that_is_too_short_or_too_long_is_refused[question2] PASSED [ 20%]
 tests/test_api.py::test_the_page_gets_the_filter_lists_and_the_data_facts PASSED [ 20%]
 tests/test_api.py::test_pages_are_rechecked_and_api_answers_are_never_stored PASSED [ 21%]
-tests/test_api.py::test_the_pages_answer_head_requests_too PASSED        [ 22%]
-tests/test_api.py::test_the_score_on_the_results_page_is_the_score_in_the_saved_file PASSED [ 22%]
+tests/test_api.py::test_the_pages_answer_head_requests_too PASSED        [ 21%]
+tests/test_api.py::test_the_scores_on_the_results_page_are_the_scores_in_the_saved_file PASSED [ 22%]
+tests/test_api.py::test_the_new_list_questions_on_the_results_page_are_the_ones_in_the_saved_file PASSED [ 23%]
 tests/test_api.py::test_opening_the_page_loads_the_model_once_and_not_again_within_a_minute PASSED [ 23%]
 tests/test_api.py::test_wake_does_nothing_when_written_answers_are_switched_off PASSED [ 24%]
-tests/test_api.py::test_wake_that_cannot_reach_the_model_is_not_an_error_for_the_page PASSED [ 24%]
+tests/test_api.py::test_wake_that_cannot_reach_the_model_is_not_an_error_for_the_page PASSED [ 25%]
 tests/test_api.py::test_the_page_is_told_when_the_model_has_to_be_loaded_first PASSED [ 25%]
-tests/test_api.py::test_no_loading_line_when_the_model_server_does_not_say PASSED [ 25%]
+tests/test_api.py::test_no_loading_line_when_the_model_server_does_not_say PASSED [ 26%]
 tests/test_api.py::test_a_visitor_who_waits_in_line_gets_an_answer_too PASSED [ 26%]
 tests/test_api.py::test_a_visitor_who_leaves_in_the_middle_of_an_answer_does_not_hold_up_the_next PASSED [ 27%]
-tests/test_api.py::test_a_visitor_who_leaves_the_line_gives_the_place_back_and_the_model_is_not_asked PASSED [ 27%]
+tests/test_api.py::test_a_visitor_who_leaves_the_line_gives_the_place_back_and_the_model_is_not_asked PASSED [ 28%]
 tests/test_filters.py::test_the_eval_questions_are_read_as_expected[recruiting phase 2 diabetes studies in C] PASSED [ 28%]
 tests/test_filters.py::test_the_eval_questions_are_read_as_expected[Show me Phase III trials in Tamilnadu th] PASSED [ 29%]
 tests/test_filters.py::test_the_eval_questions_are_read_as_expected[upcoming lung cancer trials in Navi Mumb] PASSED [ 29%]
 tests/test_filters.py::test_the_eval_questions_are_read_as_expected[phase 2 trials in Bangalore] PASSED [ 30%]
-tests/test_filters.py::test_the_eval_questions_are_read_as_expected[trials in New Delhi for stroke] PASSED [ 30%]
+tests/test_filters.py::test_the_eval_questions_are_read_as_expected[trials in New Delhi for stroke] PASSED [ 31%]
 tests/test_filters.py::test_the_eval_questions_are_read_as_expected[Phase II/III studies in Orissa] PASSED [ 31%]
 tests/test_filters.py::test_the_eval_questions_are_read_as_expected[currently enrolling studies for asthma i] PASSED [ 32%]
 tests/test_filters.py::test_the_eval_questions_are_read_as_expected[What is the goal of the heart failure tr] PASSED [ 32%]
 tests/test_filters.py::test_the_eval_questions_are_read_as_expected[Which trials test yoga for people who wa] PASSED [ 33%]
-tests/test_filters.py::test_the_eval_questions_are_read_as_expected[Compare who can join NCT06488443 and NCT] PASSED [ 33%]
+tests/test_filters.py::test_the_eval_questions_are_read_as_expected[Compare who can join NCT06488443 and NCT] PASSED [ 34%]
 tests/test_filters.py::test_the_eval_questions_are_read_as_expected[Is a phase four study of a vaccine open ] PASSED [ 34%]
 tests/test_filters.py::test_the_eval_questions_are_read_as_expected[trials for knee pain in goa] PASSED [ 35%]
 tests/test_filters.py::test_the_topic_is_what_is_left_of_the_question PASSED [ 35%]
@@ -195,12 +196,12 @@ tests/test_filters.py::test_a_question_with_only_filters_has_no_topic PASSED [ 3
 tests/test_filters.py::test_not_yet_recruiting_is_not_read_as_recruiting PASSED [ 37%]
 tests/test_filters.py::test_a_short_place_name_inside_another_word_is_not_a_place PASSED [ 37%]
 tests/test_filters.py::test_a_city_that_is_not_in_the_data_is_left_in_the_topic PASSED [ 38%]
-tests/test_filters.py::test_nothing_is_invented_for_a_plain_question PASSED [ 38%]
+tests/test_filters.py::test_nothing_is_invented_for_a_plain_question PASSED [ 39%]
 tests/test_lists.py::test_a_question_that_asks_for_trials[Which trials test semaglutide?] PASSED [ 39%]
 tests/test_lists.py::test_a_question_that_asks_for_trials[What recruiting trials are there for asthma?] PASSED [ 40%]
 tests/test_lists.py::test_a_question_that_asks_for_trials[Which dengue trial has a site in Chennai?] PASSED [ 40%]
 tests/test_lists.py::test_a_question_that_asks_for_trials[How many diabetes trials are there in India?] PASSED [ 41%]
-tests/test_lists.py::test_a_question_that_asks_for_trials[Recruiting phase 3 trials for type 2 diabetes in Maharashtra] PASSED [ 41%]
+tests/test_lists.py::test_a_question_that_asks_for_trials[Recruiting phase 3 trials for type 2 diabetes in Maharashtra] PASSED [ 42%]
 tests/test_lists.py::test_a_question_that_asks_for_trials[Show me phase 2 trials in Chennai that are not yet recruiting] PASSED [ 42%]
 tests/test_lists.py::test_a_question_that_asks_for_trials[Are there any trials for Ebola?] PASSED [ 43%]
 tests/test_lists.py::test_a_question_that_asks_for_trials[Any studies on migraine?] PASSED [ 43%]
@@ -226,49 +227,50 @@ tests/test_real.py::test_real_website_login_cannot_change_anything[insert into a
 tests/test_real.py::test_real_website_login_cannot_change_anything[update trials set title = 'changed'] PASSED [ 56%]
 tests/test_real.py::test_real_website_login_cannot_change_anything[delete from passages] PASSED [ 56%]
 tests/test_real.py::test_real_website_login_cannot_change_anything[drop table trials] PASSED [ 57%]
-tests/test_real.py::test_real_website_login_cannot_change_anything[create table mine (x integer)] PASSED [ 58%]
+tests/test_real.py::test_real_website_login_cannot_change_anything[create table mine (x integer)] PASSED [ 57%]
 tests/test_real.py::test_real_filters_hold_for_every_row_returned PASSED [ 58%]
 tests/test_real.py::test_real_a_filter_value_is_treated_as_data_never_as_sql PASSED [ 59%]
 tests/test_real.py::test_real_search_by_words_finds_a_drug_name PASSED   [ 59%]
 tests/test_real.py::test_real_search_by_meaning_finds_other_wording PASSED [ 60%]
-tests/test_real.py::test_real_every_trial_is_on_the_list_for_its_own_conditions PASSED [ 61%]
+tests/test_real.py::test_real_every_trial_is_on_the_list_for_its_own_conditions PASSED [ 60%]
 tests/test_real.py::test_real_a_list_holds_every_trial_and_only_what_passes_the_filters PASSED [ 61%]
+tests/test_real.py::test_real_the_sixteen_new_list_questions_come_out_as_saved PASSED [ 62%]
 tests/test_real.py::test_real_without_diabetes_is_not_about_diabetes PASSED [ 62%]
-tests/test_real.py::test_real_two_drugs_written_as_one_word_are_both_found PASSED [ 62%]
-tests/test_real.py::test_real_a_topic_that_is_not_there_gives_no_list PASSED [ 63%]
+tests/test_real.py::test_real_two_drugs_written_as_one_word_are_both_found PASSED [ 63%]
+tests/test_real.py::test_real_a_topic_that_is_not_there_gives_no_list PASSED [ 64%]
 tests/test_real.py::test_real_search_model_gives_1024_numbers PASSED     [ 64%]
-tests/test_real.py::test_real_model_answers_from_the_passages_and_passes_the_checks PASSED [ 64%]
+tests/test_real.py::test_real_model_answers_from_the_passages_and_passes_the_checks PASSED [ 65%]
 tests/test_real.py::test_real_model_does_not_answer_what_the_data_does_not_hold PASSED [ 65%]
 tests/test_real.py::test_real_waking_the_models_puts_the_chat_model_in_memory PASSED [ 66%]
-tests/test_records.py::test_hand_typed_state_names_become_the_official_name[Maharashtra-Maharashtra] PASSED [ 66%]
+tests/test_records.py::test_hand_typed_state_names_become_the_official_name[Maharashtra-Maharashtra] PASSED [ 67%]
 tests/test_records.py::test_hand_typed_state_names_become_the_official_name[Maharahstra-Maharashtra] PASSED [ 67%]
-tests/test_records.py::test_hand_typed_state_names_become_the_official_name[Mahrasta-Maharashtra] PASSED [ 67%]
+tests/test_records.py::test_hand_typed_state_names_become_the_official_name[Mahrasta-Maharashtra] PASSED [ 68%]
 tests/test_records.py::test_hand_typed_state_names_become_the_official_name[Tamil Nadu-Tamil Nadu] PASSED [ 68%]
 tests/test_records.py::test_hand_typed_state_names_become_the_official_name[TamiNadu-Tamil Nadu] PASSED [ 69%]
-tests/test_records.py::test_hand_typed_state_names_become_the_official_name[Telegana-Telangana] PASSED [ 69%]
+tests/test_records.py::test_hand_typed_state_names_become_the_official_name[Telegana-Telangana] PASSED [ 70%]
 tests/test_records.py::test_hand_typed_state_names_become_the_official_name[National Capital Territory of Delhi-Delhi] PASSED [ 70%]
-tests/test_records.py::test_hand_typed_state_names_become_the_official_name[Delhi(\u0926\u093f\u0932\u094d\u0932\u0940)-Delhi] PASSED [ 70%]
+tests/test_records.py::test_hand_typed_state_names_become_the_official_name[Delhi(\u0926\u093f\u0932\u094d\u0932\u0940)-Delhi] PASSED [ 71%]
 tests/test_records.py::test_hand_typed_state_names_become_the_official_name[NEW Delhi-Delhi] PASSED [ 71%]
 tests/test_records.py::test_hand_typed_state_names_become_the_official_name[Megh\u0101laya-Meghalaya] PASSED [ 72%]
-tests/test_records.py::test_hand_typed_state_names_become_the_official_name[Uttar Pardesh-Uttar Pradesh] PASSED [ 72%]
+tests/test_records.py::test_hand_typed_state_names_become_the_official_name[Uttar Pardesh-Uttar Pradesh] PASSED [ 73%]
 tests/test_records.py::test_hand_typed_state_names_become_the_official_name[Orissa-Odisha] PASSED [ 73%]
 tests/test_records.py::test_what_is_not_a_state_is_not_guessed[Mumbai] PASSED [ 74%]
-tests/test_records.py::test_what_is_not_a_state_is_not_guessed[Pune] PASSED [ 74%]
+tests/test_records.py::test_what_is_not_a_state_is_not_guessed[Pune] PASSED [ 75%]
 tests/test_records.py::test_what_is_not_a_state_is_not_guessed[Chennai] PASSED [ 75%]
-tests/test_records.py::test_what_is_not_a_state_is_not_guessed[India] PASSED [ 75%]
+tests/test_records.py::test_what_is_not_a_state_is_not_guessed[India] PASSED [ 76%]
 tests/test_records.py::test_what_is_not_a_state_is_not_guessed[New] PASSED [ 76%]
 tests/test_records.py::test_what_is_not_a_state_is_not_guessed[UK] PASSED [ 77%]
-tests/test_records.py::test_what_is_not_a_state_is_not_guessed[Punjab/Haryana] PASSED [ 77%]
+tests/test_records.py::test_what_is_not_a_state_is_not_guessed[Punjab/Haryana] PASSED [ 78%]
 tests/test_records.py::test_what_is_not_a_state_is_not_guessed[] PASSED  [ 78%]
 tests/test_records.py::test_what_is_not_a_state_is_not_guessed[None] PASSED [ 79%]
 tests/test_records.py::test_what_is_not_a_state_is_not_guessed[Opd-81 Main Building, Dr. E Borges Road, Parel 400012] PASSED [ 79%]
 tests/test_records.py::test_city_names_are_cleaned[Bangalore-Bengaluru] PASSED [ 80%]
-tests/test_records.py::test_city_names_are_cleaned[G\u016brgaon-Gurugram] PASSED [ 80%]
+tests/test_records.py::test_city_names_are_cleaned[G\u016brgaon-Gurugram] PASSED [ 81%]
 tests/test_records.py::test_city_names_are_cleaned[Hyderabad, Afzalgunj-Hyderabad] PASSED [ 81%]
 tests/test_records.py::test_city_names_are_cleaned[Chennai (Ex Madras)-Chennai] PASSED [ 82%]
 tests/test_records.py::test_city_names_are_cleaned[Delhi-New Delhi] PASSED [ 82%]
 tests/test_records.py::test_city_names_are_cleaned[madurai-Madurai] PASSED [ 83%]
-tests/test_records.py::test_a_state_typed_into_the_city_box_is_not_a_city PASSED [ 83%]
+tests/test_records.py::test_a_state_typed_into_the_city_box_is_not_a_city PASSED [ 84%]
 tests/test_records.py::test_a_city_without_a_state_gets_the_state_other_records_give_it PASSED [ 84%]
 tests/test_records.py::test_almost_every_trial_ends_up_with_a_state PASSED [ 85%]
 tests/test_records.py::test_eligibility_text_is_split_at_its_two_headings PASSED [ 85%]
@@ -276,12 +278,12 @@ tests/test_records.py::test_eligibility_text_without_the_headings_stays_whole PA
 tests/test_records.py::test_long_text_is_cut_without_losing_a_word PASSED [ 87%]
 tests/test_records.py::test_one_very_long_line_is_cut_too PASSED         [ 87%]
 tests/test_records.py::test_the_overview_is_made_only_from_the_records_own_fields PASSED [ 88%]
-tests/test_records.py::test_every_passage_of_the_snapshot_is_small_enough_for_the_prompt PASSED [ 88%]
+tests/test_records.py::test_every_passage_of_the_snapshot_is_small_enough_for_the_prompt PASSED [ 89%]
 tests/test_records.py::test_the_snapshot_holds_no_contact_details PASSED [ 89%]
 tests/test_search.py::test_a_passage_that_both_searches_like_comes_first PASSED [ 90%]
 tests/test_search.py::test_one_trial_cannot_fill_the_whole_source_list PASSED [ 90%]
 tests/test_search.py::test_sources_are_numbered_and_carry_the_trial_facts PASSED [ 91%]
-tests/test_search.py::test_filters_read_from_the_question_reach_the_database PASSED [ 91%]
+tests/test_search.py::test_filters_read_from_the_question_reach_the_database PASSED [ 92%]
 tests/test_search.py::test_filters_picked_by_hand_replace_the_ones_read_from_the_question PASSED [ 92%]
 tests/test_search.py::test_a_question_with_only_filters_lists_the_newest_trials_without_asking_the_search_model PASSED [ 93%]
 tests/test_search.py::test_no_rows_means_nothing_found PASSED            [ 93%]
@@ -302,7 +304,7 @@ tests/test_search.py::test_trials_named_by_id_are_not_a_request_for_a_list PASSE
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-================== 162 passed, 1 warning in 65.49s (0:01:05) ==================
+================= 164 passed, 1 warning in 128.94s (0:02:08) ==================
 ```
 <!-- TESTS:END -->
 
@@ -311,22 +313,31 @@ tests/test_search.py::test_trials_named_by_id_are_not_a_request_for_a_list PASSE
 ### 30 questions, with the right result written down first
 
 On 31 December 2026 I asked the live site 30 questions and compared every
-answer with the right result:
+answer with the right result. Then I fixed the biggest problem, the questions
+about long lists (`DECISIONS.md`, point 21), and asked the same 30 again on
+1 January 2027:
 
-| Result | Questions |
-|---|---|
-| Right and complete | 21 |
-| Right, but something was left out, and the answer did not say so | 6 |
-| Said there was nothing, but there was | 3 |
-| Named a wrong trial or a wrong number | 0 |
+| Result | Before the fix | After the fix |
+|---|---|---|
+| Right and complete | 21 | 27 |
+| Right, but something was left out, and the answer did not say so | 6 | 2 |
+| Said there was nothing, but there was | 3 | 1 |
+| Named a wrong trial or a wrong number | 0 | 0 |
 
 The right results come from the records in `snapshot/`, and for semaglutide
 from the registry's own search. They were written down before the questions
 were asked. I wrote the questions myself, had asked most of them before, and
 picked many of them to find weak spots. So this is the score for these 30, not
 for every question. The results page gives the reason for every miss. The
-questions, the right results and the full answers are in
+questions, the right results and the full answers of both rounds are in
 `results/questions.json`.
+
+A fix can be tuned to the questions one knows. So I wrote 16 new list questions
+and their right lists before I built it. The new lists got 13 of them right at
+the first try, and 15 after two corrections: "tuberculous" now counts for
+tuberculosis, and portal hypertension no longer counts as high blood pressure.
+The last one still has a trial too many. All 16 are in `results/lists.json`,
+and a test with the real database goes through them.
 
 ### The parts, measured one by one
 
@@ -341,6 +352,11 @@ not write them, and the demo's code plays no part in them. The second command
 runs everything against the real database and the real models and writes
 `results/evals.json` and `results/evals.md`. The questions are in
 `evals/cases.json`.
+
+The tables below are from 9 December 2026, before the fix. I ran the same again
+on 1 January 2027 with the model the website uses: the search found the same
+trials, and all 13 questions were handled as expected again
+(`results/evals-after-fix.json`).
 
 <!-- EVALS:BEGIN -->
 Run on 2026-12-09 (UTC) against 764 trials and 3972 passages, registry data of 2026-12-08.
@@ -453,8 +469,8 @@ How to read this:
   changed the model's rules three times after seeing real answers
   (`DECISIONS.md` lists the changes). It shows the demo does what I built it
   to do on these questions, not that it cannot fail. This check only looks at
-  the trials an answer names, not at the ones it leaves out. The 30 questions
-  above count three of these 13 answers as too short.
+  the trials an answer names, not at the ones it leaves out. In December it
+  passed three answers that the 30 questions above then counted as too short.
 - Merging the two searches did not beat the search by meaning alone on these
   topics (98 and 99 of 119). `DECISIONS.md`, point 8, says why I kept it.
 - The search times in the table were measured through an SSH tunnel from my
@@ -534,6 +550,6 @@ because they name the server and the other things on it. What they do:
 | `evals/` | The eval questions, the registry's reference lists, and the script that measures |
 | `tests/` | The tests. `doubles.py` holds the stand-ins, `test_real.py` uses the real services |
 | `snapshot/` | The downloaded records and a note on how they were downloaded |
-| `results/` | Saved test output, eval results and the 30 questions, shown on the results page |
+| `results/` | Saved test output, eval results, the 30 questions and the 16 new list questions |
 | `Dockerfile` | The website as one small image, used on the server |
 | `DECISIONS.md` | Why it is built this way |

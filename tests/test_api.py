@@ -193,17 +193,30 @@ def test_the_pages_answer_head_requests_too(site):
         assert client.head(path).status_code == 200, path
 
 
-def test_the_score_on_the_results_page_is_the_score_in_the_saved_file(site):
-    """The numbers and the misses are written into the page by hand. They have to agree with the 30 saved answers."""
+def test_the_scores_on_the_results_page_are_the_scores_in_the_saved_file(site):
+    """The numbers and the misses are written into the page by hand. They have to agree with the saved answers."""
     client, _, _ = site
     page = client.get("/results").text
     questions = client.get("/api/results").json()["questions"]["questions"]
-    for mark in ("right", "short", "missed"):
-        written = int(re.search(rf'data-count="{mark}">(\d+)<', page)[1])
-        assert written == sum(q["mark"] == mark for q in questions), mark
-    misses = {q["question"] for q in questions if q["mark"] != "right"}
+    for when in ("before", "after"):
+        for mark in ("right", "short", "missed"):
+            written = {int(number) for number in re.findall(rf'data-{when}="{mark}">(\d+)<', page)}
+            assert written == {sum(q[when]["mark"] == mark for q in questions)}, (when, mark)
+    misses = {q["question"] for q in questions if q["before"]["mark"] != "right"}
+    still_open = [q for q in questions if q["after"]["mark"] != "right"]
     assert {html.unescape(text) for text in re.findall(r"<q>(.+?)</q>", page)} == misses
-    assert f"of {len(questions)}</b>" in page and f"{len(misses)} misses" in page
+    assert f"{len(misses)} misses" in page and f"solved {len(misses) - len(still_open)} of the {len(misses)}" in page
+    assert f"{len(still_open)} are still open" in page and f"</span> of {len(questions)}</b>" in page
+
+
+def test_the_new_list_questions_on_the_results_page_are_the_ones_in_the_saved_file(site):
+    client, _, _ = site
+    saved = json.loads((config.ROOT / "results" / "lists.json").read_text(encoding="utf-8"))
+    page = " ".join(client.get("/results").text.split())
+    assert saved["first_try"] == sum(q["first_try"]["ok"] for q in saved["questions"])
+    assert saved["now"] == sum(q["now"]["ok"] for q in saved["questions"])
+    assert f"{len(saved['questions'])} new list questions" in page
+    assert f"got {saved['first_try']} of them right at the first try, and {saved['now']} after" in page
 
 
 # ---- A model that was taken out of memory ----

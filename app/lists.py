@@ -101,7 +101,7 @@ def asks_for_trials(question):
 def read(topic):
     """(terms, words that were not used). `topic` is what filters.read leaves of a question."""
     plain = re.sub(r"['’]s\b", "", topic.lower())                                  # "Alzheimer's"
-    plain = re.sub(r"\btype (ii|i)\b", lambda hit: f"type {len(hit[1])}", plain)    # "type II"
+    plain = re.sub(r"\btype (ii|i) diabetes", lambda hit: f"type {len(hit[1])} diabetes", plain)
     words = re.findall(r"[a-z0-9]+", plain)
     terms, not_used, at, before = [], [], 0, None           # before: what the word before this one was
     while at < len(words):

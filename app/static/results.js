@@ -59,14 +59,18 @@ function showAnswers(answers) {
 
 const MARKS = {right: "Right", short: "Too short", missed: "Missed"};
 
-/** The 30 questions: the counts at the top, one cell of the strip for each question, and the full list. */
+/** The 30 questions, asked before and after the fix: the counts at the top, one cell in each strip for each
+ *  question, and the full list. */
 function showQuestions(questions) {
-  const marked = (mark) => questions.filter((q) => q.mark === mark);
-  for (const node of document.querySelectorAll("[data-count]")) node.textContent = marked(node.dataset.count).length;
-  $("strip").replaceChildren(...Object.keys(MARKS).flatMap(marked).map((q) =>
-    el("i", {"data-mark": q.mark, title: `${MARKS[q.mark]}: ${q.question}`})));
-  $("questions-table").replaceChildren(table("", ["Result", "Question", "The right result", "Its answer"],
-    questions.map((q) => [el("td", {"data-mark": q.mark}, MARKS[q.mark]), q.question, q.right, q.said])));
+  for (const round of ["before", "after"]) {
+    const marked = (mark) => questions.filter((q) => q[round].mark === mark);
+    for (const node of document.querySelectorAll(`[data-${round}]`)) node.textContent = marked(node.dataset[round]).length;
+    $(`strip-${round}`).replaceChildren(...Object.keys(MARKS).flatMap(marked).map((q) =>
+      el("i", {"data-mark": q[round].mark, title: `${MARKS[q[round].mark]}: ${q.question}`})));
+  }
+  const answer = ({mark, said}) => el("td", {"data-mark": mark}, el("b", {}, `${MARKS[mark]}.`), ` ${said}`);
+  $("questions-table").replaceChildren(table("", ["Question", "The right result", "Before the fix", "After the fix"],
+    questions.map((q) => [q.question, q.right, answer(q.before), answer(q.after)])));
 }
 
 const results = await api("/api/results");

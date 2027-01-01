@@ -95,7 +95,7 @@ def test_real_every_trial_is_on_the_list_for_its_own_conditions(db):
         " join trials t on c.name = any(t.conditions)"
         f" where not {store.NAMES} @@ to_tsquery('english', c.query)", [list(asked), list(asked.values())]).fetchall()
     assert len(asked) > 1000
-    assert len(missed) <= 4, missed             # "Type I" and "Type II" in other illnesses, and one odd apostrophe
+    assert len(missed) <= 1, missed             # one record writes an accent in place of an apostrophe
 
 
 def test_real_a_list_holds_every_trial_and_only_what_passes_the_filters(db):
@@ -107,6 +107,16 @@ def test_real_a_list_holds_every_trial_and_only_what_passes_the_filters(db):
     assert full["is_the_answer"] and len(by_condition) == 12 and {row["nct_id"] for row in by_condition} <= set(ids)
     assert all(t["status"] == "RECRUITING" and "PHASE3" in t["phases"] and "Maharashtra" in t["states"]
                for t in full["trials"])
+
+
+def test_real_the_sixteen_new_list_questions_come_out_as_saved(db):
+    """The right lists were written by hand before the fix was built (results/lists.json)."""
+    cities = [name for name, _ in store.about(db)["cities"]]
+    for case in json.loads((config.ROOT / "results" / "lists.json").read_text(encoding="utf-8"))["questions"]:
+        ids = {trial["nct_id"] for trial in _list(db, case["question"], cities)["trials"]}
+        must = set(case["must_be_listed"])
+        assert sorted(must - ids) == case["now"]["missing"], case["question"]
+        assert sorted(ids - must - set(case["may_be_listed"])) == case["now"]["wrong"], case["question"]
 
 
 def test_real_without_diabetes_is_not_about_diabetes(db):

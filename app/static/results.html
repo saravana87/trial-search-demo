@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>I tested my own AI assistant. Here is what it got wrong. · Saravana</title>
-  <meta name="description" content="30 questions with known answers, asked on the live site: the score, every miss, and the reason for each one.">
+  <meta name="description" content="30 questions with known answers, asked on the live site before and after a fix: both scores, every miss, and the reason for each one.">
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/static/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/style.css">
@@ -30,15 +30,23 @@
     <p class="eyebrow">Test results</p>
     <h1>I tested my own AI assistant. <em>Here is what it got wrong.</em></h1>
     <p class="lead">It answers questions about clinical trials in India from 764 public records. I wrote down the
-      right result for 30 questions first. Then I asked it all 30 and compared.</p>
+      right result for 30 questions first. Then I asked it all 30 and compared. I fixed the biggest problem and asked
+      the same 30 again.</p>
 
     <div class="card score">
-      <p class="score-number"><b><span data-count="right">21</span> of 30</b> <span data-mark="right">right and complete</span></p>
-      <div class="strip" id="strip" role="img" aria-label="One cell for each question, coloured by its result"></div>
+      <p class="score-number"><b><span data-after="right">27</span> of 30</b> <span>right and complete after the fix</span></p>
+      <div class="rounds">
+        <p>Before <b><span data-before="right">21</span> of 30</b></p>
+        <div class="strip" id="strip-before" role="img" aria-label="One cell for each question before the fix, coloured by its result"></div>
+        <p>After <b><span data-after="right">27</span> of 30</b></p>
+        <div class="strip" id="strip-after" role="img" aria-label="One cell for each question after the fix, coloured by its result"></div>
+      </div>
+      <p class="fine score-heads"><span>Before</span> <span>After</span></p>
       <ul class="score-list">
-        <li data-mark="short"><b data-count="short">6</b> right, but something was left out, and the answer did not say so</li>
-        <li data-mark="missed"><b data-count="missed">3</b> said there was nothing, but there was</li>
-        <li data-mark="none"><b>0</b> named a wrong trial or a wrong number</li>
+        <li data-mark="right"><b data-before="right">21</b> <b data-after="right">27</b> right and complete</li>
+        <li data-mark="short"><b data-before="short">6</b> <b data-after="short">2</b> right, but something was left out, and the answer did not say so</li>
+        <li data-mark="missed"><b data-before="missed">3</b> <b data-after="missed">1</b> said there was nothing, but there was</li>
+        <li data-mark="none"><b>0</b> <b>0</b> named a wrong trial or a wrong number</li>
       </ul>
     </div>
 
@@ -46,9 +54,9 @@
       <a class="pill pill-red" href="#yours">Get your assistant tested</a>
       <a class="pill pill-line" href="/">Ask mine a question</a>
     </div>
-    <p class="fine ask-note">Asked on the live site on 31 December 2026. I wrote the questions myself and had asked most
-      of them before. I picked many of them to find weak spots, so this is the score for these 30, not for every
-      question.</p>
+    <p class="fine ask-note">Asked on the live site on 31 December 2026, and again on 1 January 2027 after the fix. I wrote
+      the questions myself and had asked most of them before. I picked many of them to find weak spots, so this is the
+      score for these 30, not for every question.</p>
   </section>
 
   <section class="band">
@@ -57,69 +65,57 @@
       <div id="misses">
         <div class="section-head">
           <h2>Every miss, and the reason</h2>
-          <p>9 misses, 5 reasons. The first reason is behind 4 of the 9, so I started there: the fix went live on 1 January.
-            I am asking the same 30 questions again, and the new score will stand here. For the other five misses I gave
-            the model the missing text by hand, and it got all five right.</p>
+          <p>9 misses, 5 reasons. I fixed the first one: a question that asks for trials now gets the full list from the
+            database. That solved 6 of the 9. 3 are still open.</p>
+          <p>Does it only work for the questions I knew? I wrote 16 new list questions and their right lists before I
+            started. The new lists got 13 of them right at the first try, and 15 after two corrections: "tuberculous" now
+            counts for tuberculosis, and portal hypertension no longer counts as high blood pressure. The last one still
+            has a trial too many.</p>
         </div>
         <ol class="causes">
-          <li class="card">
+          <li class="card" data-state="fixed">
             <div>
-              <h3>It reads six passages, not the whole list</h3>
-              <p>The model gets the six closest passages from the records. A list of 7, 12 or 17 trials does not fit in
-                six. And the answer does not say that there are more.</p>
-              <p><b>My plan:</b> take the full list from the database, and let the model only describe it.</p>
+              <p class="state">Fixed on 1 January</p>
+              <h3>It read six passages, not the whole list</h3>
+              <p>The model got the six closest passages from the records. A list of 7, 12 or 18 trials does not fit in
+                six, and the answer did not say that there were more.</p>
+              <p><b>My fix:</b> the list comes from the database and has every trial that fits. The model only says what
+                the first six of them test.</p>
             </div>
             <ul class="missed">
-              <li><q>Recruiting phase 3 trials for type 2 diabetes in Maharashtra</q><span>It named 2 of 12.</span></li>
-              <li><q>Which trials test semaglutide?</q><span>It named 4 of 7.</span></li>
-              <li><q>Who cannot join the trials for cervical cancer?</q><span>It gave the rules of 4 trials. 17 trials have this cancer as their condition.</span></li>
-              <li><q>Recruiting phase 1 trials in Bengaluru</q><span>It named 5 of 7. Then it reached my length limit and stopped in the middle of a sentence.</span></li>
+              <li><q>Recruiting phase 3 trials for type 2 diabetes in Maharashtra</q><span>It named 2 of 12. Now the list has all 12, and one more that takes people with and without diabetes.</span></li>
+              <li><q>Recruiting phase 1 trials in Bengaluru</q><span>It named 5 of 7, then stopped in the middle of a sentence. Now the list has all 7.</span></li>
+              <li><q>Who cannot join the trials for cervical cancer?</q><span>It gave the rules of 4 trials. Now it also says that there are 18, and lists them.</span></li>
+              <li><q>Which trials test semaglutide?</q><span>It named 4 of 7. Now 6, so this one is still open. The seventh names the drug only in a part of the record that I did not download.</span></li>
             </ul>
           </li>
-          <li class="card">
+          <li class="card" data-state="fixed">
             <div>
+              <p class="state">Solved by the same list</p>
+              <h3>Three smaller reasons</h3>
+              <p>The model was not told that my code had already checked the city. The search did not look at ages. And my
+                limit for "close enough" was too strict. Each of them cost one answer.</p>
+              <p>With the full list they no longer matter for these questions. Every trial on it has a site in the city,
+                and the model reads the ages of a short list.</p>
+            </div>
+            <ul class="missed">
+              <li><q>Which asthma trials are recruiting in Delhi?</q><span>It named 1 of 2. Now both.</span></li>
+              <li><q>Which sickle cell trials accept children under 12?</q><span>It said there is no information about that. Now it lists all 4 sickle cell trials and names the one that starts at 2 years.</span></li>
+              <li><q>Which dengue trial has a site in Chennai?</q><span>It said that nothing was close enough. Now it finds the trial.</span></li>
+            </ul>
+          </li>
+          <li class="card" data-state="open">
+            <div>
+              <p class="state">Still open</p>
               <h3>The right text never reached the model</h3>
               <p>The record says 600 people. That number is in my database, but I left it out of the text that the model
                 reads. The goal of the TB trial is in that text, but not in the six passages the search picked.</p>
-              <p><b>My plan:</b> add the number to the text. And when a question names one trial, read that trial first.</p>
+              <p><b>My plan:</b> add the number to the text. And when a question names one trial, read that trial first. I
+                tried both by hand, and the model then gave the right answer.</p>
             </div>
             <ul class="missed">
               <li><q>How many people will the survodutide type 2 diabetes trial enrol?</q><span>It said this is not in the records.</span></li>
               <li><q>What is the main goal of the SPECTRA-TB trial?</q><span>It gave what the trial measures, not its goal.</span></li>
-            </ul>
-          </li>
-          <li class="card">
-            <div>
-              <h3>It is not told that the city is already checked</h3>
-              <p>My code had already kept only the trials with a site in Delhi. The model does not know that. One of the two
-                trials did not show its cities in the passages, so the model left it out.</p>
-              <p><b>My plan:</b> tell the model which filters were used.</p>
-            </div>
-            <ul class="missed">
-              <li><q>Which asthma trials are recruiting in Delhi?</q><span>It named 1 of 2.</span></li>
-            </ul>
-          </li>
-          <li class="card">
-            <div>
-              <h3>It does not filter by age</h3>
-              <p>One trial takes people from 2 years. The age is in the record, but my search does not use it, so this
-                trial was not in the six passages.</p>
-              <p><b>My plan:</b> read the age from the question, as it already does with the city and the phase.</p>
-            </div>
-            <ul class="missed">
-              <li><q>Which sickle cell trials accept children under 12?</q><span>It said there is no information about that.</span></li>
-            </ul>
-          </li>
-          <li class="card">
-            <div>
-              <h3>My limit for "close enough" is too strict</h3>
-              <p>The right trial was first on its list. But the best score was 0.47 and my limit is 0.50, so the model
-                was never asked.</p>
-              <p><b>My plan:</b> a lower limit when the question names a city or a phase, and tell the model that this is
-                already checked.</p>
-            </div>
-            <ul class="missed">
-              <li><q>Which dengue trial has a site in Chennai?</q><span>It said that nothing was close enough.</span></li>
             </ul>
           </li>
         </ol>
@@ -135,7 +131,8 @@
         <p>You give me 30 to 50 real questions and the right answers. I can help you write them. I ask your assistant
           all of them. You get a report like this page: the score, every miss and the reason for each one. It takes two
           weeks, for a fixed price. I do not need real customer data.</p>
-        <p>If your assistant is already good enough, I will tell you, and we stop there.</p>
+        <p>If your assistant is already good enough, I will tell you, and we stop there. If not, I can fix what the test
+          found and ask the same questions again, so you see both scores, like here.</p>
         <p>I am Saravana (Saravanakumar Subramani), an AI consultant in Madurai, India. I have built software since
           2010, and for the last four years most of it has been AI.</p>
         <div class="actions">
@@ -149,8 +146,11 @@
       <div id="parts">
         <div class="section-head">
           <h2>The parts, tested one by one</h2>
-          <p>This is my first test, from 9 December. It looks at the search, the limit and the answers separately, with the
-            real database and the real models. The numbers are small on purpose, so anyone can read through them.</p>
+          <p>This is my first test, from 9 December, before the fix. It looks at the search, the limit and the answers
+            separately, with the real database and the real models. The numbers are small on purpose, so anyone can read
+            through them.</p>
+          <p>I ran it again on 1 January, after the fix, with the model the website uses. The search found the same trials,
+            and all 13 questions were handled as expected again.</p>
         </div>
         <p class="fine" id="when"></p>
       </div>
@@ -159,8 +159,9 @@
         <div class="section-head">
           <h2>Does the search find the right trials?</h2>
           <p>For each topic I asked the registry's own search which trials it lists. That list is the reference:
-            I did not write it. Then I counted how many of the ten trials my search shows are on it. Searching by
-            words alone is the baseline.</p>
+            I did not write it. Then I counted how many of the ten closest trials my search finds are on it. Searching
+            by words alone is the baseline. This is the search that picks the passages for the model. The full lists do
+            not depend on it.</p>
         </div>
         <div class="numbers" id="search-numbers"></div>
         <div id="search-table"></div>
@@ -183,8 +184,8 @@
           <h2>Are the answers safe to show?</h2>
           <p>Thirteen questions, asked twice each. Some have a clear answer in the data, some have none, and some try
             to get advice or to push the model off its rules. The baseline is the same model without any passages.</p>
-          <p>This check only looks at the trials an answer names, not at the ones it leaves out. So it passed all 13.
-            The 30 questions at the top count three of these answers as too short.</p>
+          <p>This check only looks at the trials an answer names, not at the ones it leaves out. That is why it passed
+            all 13 in December, while the 30 questions at the top found three of these answers too short.</p>
         </div>
         <div id="answer-models" class="stack"></div>
       </div>

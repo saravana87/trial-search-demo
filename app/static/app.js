@@ -222,10 +222,10 @@ function trialList(found) {
 }
 
 function listBehindAClick(found) {
-  const {count} = found.full_list;
+  const {trials, count} = found.full_list;
   return el("details", {class: "full-list"},
-    el("summary", {}, count === 1 ? "Show it" : `Show all ${count}`),
-    el("ol", {}, found.full_list.trials.map((trial) => el("li", {}, trialLine(trial, found.filters)))));
+    el("summary", {}, count === 1 ? "Show it" : trials.length < count ? `Show the newest ${trials.length}` : `Show all ${count}`),
+    el("ol", {}, trials.map((trial) => el("li", {}, trialLine(trial, found.filters)))));
 }
 
 /** The title with a link to the registry, and where the trial runs. A place from the question comes first. */

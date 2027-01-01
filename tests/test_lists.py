@@ -63,6 +63,7 @@ def test_other_names_count_too():
     assert "carcinoma" in cancer.query and "cervical" in cervix.query
     assert cancer.other_name == "carcinoma" and cervix.other_name == "cervical"
     assert words("type II diabetes") == ["type 2 diabetes"] and words("Alzheimer's") == ["alzheimer"]
+    assert words("Glycogen storage disease type II")[-2:] == ["type", "ii"]     # written like this in the record
 
 
 def test_a_wide_word_finds_its_kinds_but_not_the_other_way_round():
